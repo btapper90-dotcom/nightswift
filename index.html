@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Index / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>.gid1 {color: #B4E61E; font-weight: bold} .gid2 {color: #FECC01; font-weight: bold} .gid5 {color: #FF0000; font-weight: bold} </style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+    window.__gate = localStorage.getItem('authed') ? 'ok' : 'login';
+</script>
+
+<div id="punindex" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div><div id="brdwelcome" class="inbox"><p class="conl">You are not logged in.</p><p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p><div class="clearer"></div></div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div id="login-required" class="block" style="display:none">
+	<h2><span>Info</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<p>You are not logged in, <a href="login.html">login</a> to see this page.</p>
+			<div class="invite-index-card" style="margin-top:18px;padding:16px;border:1px solid #4c3a86;border-radius:8px;background:rgba(139,92,246,.12)">
+				<h3 style="margin-top:0">Get website access</h3>
+				<p>Buy a one-time website access invite for <strong style="color:#ffd400">$5 USD</strong>.</p>
+				<p><a id="index-invite-buy" class="button" href="#payment-link" aria-disabled="true">Buy invite — $5</a></p>
+				<p id="index-invite-help" style="font-size:12px;opacity:.85;margin-bottom:0">Checkout link not connected yet.</p>
+				<p><a href="invite-request.html">Request a free invite from the owner/admin</a></p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="main-layout">
+	<div class="main-content">
+		<!-- Chat section -->
+		<div class="chat-section hidden" id="chat-on-index">
+			<div class="sidebar-header">Chat</div>
+			<div class="chat-messages" id="chat-messages"></div>
+			<div class="chat-input-row">
+				<input type="text" id="chat-message-input" placeholder="Type a message..." />
+				<button type="button" class="button" id="chat-send">Send</button>
+			</div>
+		</div>
+
+		<!-- Forum table -->
+		<div class="block">
+			<div class="box">
+				<div class="inbox">
+					<table class="forumindex">
+					<thead>
+					<tr>
+						<th class="main">Forum</th>
+						<th class="tc2">Topics</th>
+						<th class="tc3">Posts</th>
+						<th class="tcr">Last post</th>
+					</tr>
+					</thead>
+					<tbody id="forum-tbody"></tbody>
+					</table>
+					<p id="mark-read"><a href="#" id="mark-all-read">Mark all topics as read</a></p>
+				</div>
+			</div>
+		</div>
+
+		<!-- Online users -->
+		<div class="online-section hidden" id="online-on-index">
+			<div class="online-header">Registered users online: <span id="online-count">0</span></div>
+			<div class="online-content">
+				Online: <span id="online-list"></span>
+			</div>
+		</div>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block"><div class="box"><div class="inbox"><p class="conl">Powered by <a href="#">Retired</a> and <a href="#">Swift</a></p><p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p><div class="clearer"></div></div></div></div><div class="end-box"></div>
+</div>
+</div>
+
+<script>
+if (window.__gate === 'login') {
+    var bellEl = document.querySelector('#brdmenu .nav-notifications');
+    if (bellEl) bellEl.style.display = 'none';
+    document.getElementById('login-required').style.display = '';
+    var main = document.getElementById('brdmain');
+    Array.prototype.forEach.call(main.children, function (el) {
+        if (el.id !== 'login-required') el.style.display = 'none';
+    });
+}
+</script>
+<script src="invite-config.js"></script>
+<script>
+(function(){
+    var href=String(window.NIGHTSWIFT_INVITE_PAYMENT_URL||'').trim();
+    var button=document.getElementById('index-invite-buy');
+    var help=document.getElementById('index-invite-help');
+    if(!button||!href)return;
+    try {
+        var url=new URL(href);
+        if(url.protocol!=='https:')return;
+        button.href=url.toString();
+        button.removeAttribute('aria-disabled');
+        help.textContent='Continue to secure checkout.';
+    } catch(e) {}
+})();
+</script>
+<script src="js/forum.js"></script>
+<script src="js/community.js"></script>
+<script>
+(function () {
+    var authed = !!localStorage.getItem('authed');
+    var currentUser = localStorage.getItem('currentUser') || localStorage.getItem('user') || 'user';
+    if (!authed) return;
+
+    document.getElementById('chat-on-index').classList.remove('hidden');
+    document.getElementById('online-on-index').classList.remove('hidden');
+
+    var F = window.Forum;
+    var C = window.Community;
+    var chatAccount=F.users().find(function(u){return u.username&&u.username.toLowerCase()===currentUser.toLowerCase();});
+    var chatIsAdmin=!!(chatAccount&&['admin','owner'].indexOf(String(chatAccount.role||'').toLowerCase())!==-1);
+    var tbody = document.getElementById('forum-tbody');
+    var sharedTopics = [];
+
+    function renderForums() {
+        var readAt = parseInt(localStorage.getItem('forumReadAt') || '0', 10);
+        tbody.innerHTML = '';
+
+        F.FORUMS.forEach(function (cat) {
+            var catRow = document.createElement('tr');
+            catRow.innerHTML = '<td class="catname" colspan="4"></td>';
+            catRow.firstChild.textContent = cat.cat;
+            tbody.appendChild(catRow);
+
+            cat.forums.forEach(function (f) {
+                var threads = sharedTopics.filter(function (t) { return t.forum === f.id; });
+                var s = {topics:threads.length,posts:threads.reduce(function(n,t){return n+t.posts.length;},0)};
+                var lastHtml = '<span style="color:#8b93a7;">No posts yet</span>';
+                var hasUnread = false;
+
+                if (threads.length) {
+                    var latestPost = null;
+                    threads.forEach(function (t) {
+                        var lp = t.posts[t.posts.length - 1];
+                        if (!latestPost || new Date(lp.date).getTime() > new Date(latestPost.date).getTime()) {
+                            latestPost = lp;
+                        }
+                    });
+                    if (latestPost) {
+                        lastHtml = 'Last post by <strong>' + F.esc(latestPost.author) + '</strong><br />' + F.fmtDate(latestPost.date);
+                        hasUnread = new Date(latestPost.date).getTime() > readAt;
+                    }
+                }
+
+                var tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td class="main"><i class="forum-dot' + (hasUnread ? ' unread' : '') + '"></i><h3><a href="viewforum.html?fid=' + f.id + '"></a></h3><span class="forum-desc"></span></td>' +
+                    '<td class="tc2"></td><td class="tc3"></td><td class="tcr"></td>';
+                tr.querySelector('h3 a').textContent = f.name;
+                tr.querySelector('.forum-desc').textContent = f.desc;
+                tr.children[1].textContent = s.topics;
+                tr.children[2].textContent = s.posts;
+                tr.children[3].innerHTML = lastHtml;
+                tbody.appendChild(tr);
+            });
+        });
+    }
+    function refreshForums(){C.topics().then(function(data){sharedTopics=data.topics||[];renderForums();}).catch(function(err){tbody.innerHTML='<tr><td colspan="4">'+F.esc(err.message)+'</td></tr>';});}
+    refreshForums();
+
+    var markReadBtn = document.getElementById('mark-all-read');
+    if (markReadBtn) {
+        markReadBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            localStorage.setItem('forumReadAt', String(Date.now()));
+            renderForums();
+        });
+    }
+
+    // Chat
+    var chatMessages = document.getElementById('chat-messages');
+    var chatInput = document.getElementById('chat-message-input');
+    var chatSend = document.getElementById('chat-send');
+    function loadChat(forceScroll) {
+        C.chat().then(function(data){var msgs=data.messages||[];
+        if (!msgs.length) {
+            chatMessages.innerHTML = '<div class="chat-message" style="color:#8b93a7;border-bottom:none;">No chat messages yet. Say hello!</div>';
+            return;
+        }
+        chatMessages.innerHTML = '';
+        msgs.forEach(function(m){
+            var line=document.createElement('div');line.className='chat-message';
+            line.innerHTML='<a class="author" href="profile.html?user='+encodeURIComponent(m.author)+'">'+F.esc(m.author)+'</a>: '+F.esc(F.censorText(m.text))+' <span class="time">('+new Date(m.time).toLocaleTimeString()+')</span>';
+            if(chatIsAdmin||m.author.toLowerCase()===currentUser.toLowerCase()){
+                var edit=document.createElement('button'),del=document.createElement('button');edit.type=del.type='button';edit.className=del.className='button';edit.textContent='Edit';del.textContent='Delete';
+                edit.onclick=function(){var text=prompt('Edit chat message:',m.text);if(text!==null)C.editChat(m.id,text).then(function(){loadChat(false);}).catch(function(e){alert(e.message);});};
+                del.onclick=function(){if(confirm('Delete this chat message?'))C.deleteChat(m.id).then(function(){loadChat(false);}).catch(function(e){alert(e.message);});};
+                line.appendChild(edit);line.appendChild(del);
+            }
+            chatMessages.appendChild(line);
+        });
+        if (forceScroll !== false) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        }).catch(function(err){chatMessages.textContent=err.message;});
+    }
+
+    loadChat(true);
+    setInterval(function () { loadChat(false); refreshForums(); }, 8000);
+
+    function sendChatMessage() {
+        var text = chatInput.value.trim();
+        if (!text) return;
+        chatInput.value = '';
+        C.sendChat(text).then(function(){loadChat(true);}).catch(function(err){alert(err.message);});
+    }
+
+    chatSend.addEventListener('click', sendChatMessage);
+    chatInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendChatMessage();
+        }
+    });
+
+    // Online users
+    function updateOnline() {
+        C.users().then(function(data){var online=(data.users||[]).filter(function(u){return u.isOnline;}).map(function(u){return u.username;});
+        document.getElementById('online-count').textContent = online.length;
+        document.getElementById('online-list').innerHTML = online.map(function (u) {
+            return '<a class="user" href="profile.html?user=' + encodeURIComponent(u) + '">' + F.esc(u) + '</a>';
+        }).join(', ');
+        }).catch(function(){document.getElementById('online-count').textContent='—';document.getElementById('online-list').textContent='Could not load online members.';});
+    }
+
+    updateOnline();
+    setInterval(updateOnline, 15000);
+})();
+</script>
+<script src="js/effects.js"></script>
+</body>
+</html>

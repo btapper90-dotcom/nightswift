@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Private messages / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+if (!localStorage.getItem('authed')) location.replace('login.html');
+</script>
+<div id="punpm" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm" class="isactive"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div class="block" id="pm-disabled-block" style="display:none">
+	<h2><span>Private messages</span></h2>
+	<div class="box"><div class="inbox"><p class="warntext">Private messages are currently disabled by an administrator.</p></div></div>
+</div>
+
+<div id="pm-workspace">
+	<p class="pm-crumbs">
+		<a href="index.html">Index</a> &raquo;
+		<a href="#conversations" id="pm-crumb-root">PM</a> &raquo;
+		<span id="pm-crumb-current">My conversations</span>
+	</p>
+
+	<div class="main-layout">
+		<aside class="sidebar">
+			<div class="sidebar-section">
+				<div class="sidebar-header">Folders</div>
+				<div class="sidebar-content" id="pm-nav-folders">
+					<a href="#new" data-view="new">New</a>
+					<a href="#conversations" data-view="conversations" class="active">My conversations (<span id="pm-conv-count">0</span>)</a>
+					<a href="#archive" data-view="archive">Archive</a>
+				</div>
+			</div>
+			<div class="sidebar-section">
+				<div class="sidebar-header">Options</div>
+				<div class="sidebar-content" id="pm-nav-options">
+					<a href="#turnoff" data-view="turnoff" id="pm-opt-turnoff">Turn off PM</a>
+					<a href="#blocked" data-view="blocked">Blocked users</a>
+				</div>
+			</div>
+		</aside>
+
+		<div class="main-content">
+			<!-- My conversations / Archive -->
+			<div class="block" id="pm-view-folder">
+				<h2><span id="pm-folder-heading">Info</span></h2>
+				<div class="box">
+					<div class="inbox">
+						<div id="pm-folder-content"></div>
+						<div id="pm-viewer" class="pm-viewer" style="display:none"></div>
+					</div>
+				</div>
+			</div>
+
+			<!-- New conversation / compose -->
+			<div class="blockform" id="pm-view-new" style="display:none">
+				<h2><span>New dialogue</span></h2>
+				<div class="box">
+					<form id="pm-compose-form">
+						<div class="inform">
+							<fieldset>
+								<legend>Compose private message</legend>
+								<div class="infldset">
+									<label for="pm-to"><strong>To</strong><br />
+										<input id="pm-to" type="text" list="pm-users-list" size="30" maxlength="25" placeholder="Recipient username" required />
+									</label>
+									<datalist id="pm-users-list"></datalist>
+									<label for="pm-subject"><strong>Subject</strong><br />
+										<input id="pm-subject" type="text" size="50" maxlength="100" placeholder="Message subject" required />
+									</label>
+									<label for="pm-body"><strong>Message</strong><br />
+										<textarea id="pm-body" rows="6" cols="60" placeholder="Write your message..." required></textarea>
+									</label>
+								</div>
+							</fieldset>
+						</div>
+						<p class="buttons">
+							<button class="button" type="submit">Send</button>
+							<a href="#conversations" id="pm-compose-cancel" style="margin-left:10px;">Go back</a>
+							<span id="pm-status" style="margin-left:10px;font-weight:bold;"></span>
+						</p>
+					</form>
+				</div>
+			</div>
+
+			<!-- Confirm turning off PM -->
+			<div class="block" id="pm-view-turnoff" style="display:none">
+				<h2><span id="pm-turnoff-heading">Confirm turning off PM</span></h2>
+				<div class="box">
+					<div class="inbox">
+						<fieldset>
+							<legend>Attention!!!</legend>
+							<div class="infldset" style="padding:10px 8px;">
+								<p id="pm-turnoff-text">Warning! Turning off PM will permanently delete all your conversations.</p>
+								<p style="margin-top:10px;">
+									<button type="button" class="button" id="pm-turnoff-confirm">Turn off PM</button>
+									<a href="#conversations" id="pm-turnoff-back" style="margin-left:10px;">Go back</a>
+								</p>
+							</div>
+						</fieldset>
+					</div>
+				</div>
+			</div>
+
+			<!-- Blocked users -->
+			<div class="block" id="pm-view-blocked" style="display:none">
+				<h2><span>Blocked users</span></h2>
+				<div class="box">
+					<div class="inbox">
+						<p class="pages-bar">Pages: <strong>1</strong></p>
+						<form id="pm-block-form" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+							<input id="pm-block-input" type="text" list="pm-users-list" placeholder="Username to block" size="24" />
+							<button type="submit" class="button">Block user</button>
+							<button type="button" class="button" id="pm-unblock-selected">Unblock selected</button>
+							<span id="pm-block-msg" style="font-weight:bold;color:#7CFC98;"></span>
+						</form>
+						<table class="pm-table" id="pm-blocked-table">
+							<tr>
+								<th>Username</th>
+								<th>Title</th>
+								<th>Registered</th>
+								<th style="width:28px;text-align:center;"><input type="checkbox" id="pm-block-select-all" aria-label="Select all" /></th>
+							</tr>
+						</table>
+						<p class="pages-bar">Pages: <strong>1</strong></p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired and Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/forum.js"></script>
+<script src="js/effects.js"></script>
+<script>
+(function () {
+    var F = window.Forum;
+    if (F.getPlugins().pmsEnabled === false) {
+        document.getElementById('pm-workspace').style.display = 'none';
+        document.getElementById('pm-disabled-block').style.display = '';
+        return;
+    }
+
+    var currentUser = localStorage.getItem('currentUser') || '';
+    var viewer = document.getElementById('pm-viewer');
+    var activeView = 'conversations';
+
+    function readProfiles() {
+        try { return JSON.parse(localStorage.getItem('profiles') || '{}'); } catch (e) { return {}; }
+    }
+    function saveProfiles(p) { localStorage.setItem('profiles', JSON.stringify(p)); }
+    function getUserProfile(uname) {
+        var all = readProfiles();
+        return all[uname] || {};
+    }
+    function isUserPmOff(uname) {
+        return !!getUserProfile(uname).pmOff;
+    }
+    function getBlockedList(uname) {
+        var list = getUserProfile(uname).blockedUsers;
+        return Array.isArray(list) ? list : [];
+    }
+    function setBlockedList(uname, list) {
+        var all = readProfiles();
+        if (!all[uname]) all[uname] = {};
+        all[uname].blockedUsers = list;
+        saveProfiles(all);
+    }
+
+    // Populate user autocomplete
+    var dl = document.getElementById('pm-users-list');
+    F.users().forEach(function (u) {
+        if (!u.username || u.username.toLowerCase() === currentUser.toLowerCase()) return;
+        var opt = document.createElement('option');
+        opt.value = u.username;
+        dl.appendChild(opt);
+    });
+
+    function myMessages() {
+        var low = currentUser.toLowerCase();
+        return F.getPMs().filter(function (m) {
+            return (m.to && m.to.toLowerCase() === low) || (m.from && m.from.toLowerCase() === low);
+        });
+    }
+
+    function isArchivedForMe(m) {
+        return Array.isArray(m.archivedBy) && m.archivedBy.some(function (u) { return u.toLowerCase() === currentUser.toLowerCase(); });
+    }
+
+    function updateTurnOffNavLabel() {
+        var off = isUserPmOff(currentUser);
+        document.getElementById('pm-opt-turnoff').textContent = off ? 'Turn on PM' : 'Turn off PM';
+        document.getElementById('pm-turnoff-heading').textContent = off ? 'PM is turned off' : 'Confirm turning off PM';
+        document.getElementById('pm-turnoff-text').textContent = off
+            ? 'Private messaging is currently turned off for your account. Turn it back on to send and receive messages.'
+            : 'Warning! Turning off PM will permanently delete all your conversations.';
+        document.getElementById('pm-turnoff-confirm').textContent = off ? 'Turn on PM' : 'Turn off PM';
+    }
+
+    function switchView(view) {
+        activeView = view;
+        viewer.style.display = 'none';
+        Array.prototype.forEach.call(document.querySelectorAll('#pm-nav-folders a, #pm-nav-options a'), function (a) {
+            a.classList.toggle('active', a.getAttribute('data-view') === view);
+        });
+        document.getElementById('pm-view-folder').style.display = (view === 'conversations' || view === 'archive') ? '' : 'none';
+        document.getElementById('pm-view-new').style.display = (view === 'new') ? '' : 'none';
+        document.getElementById('pm-view-turnoff').style.display = (view === 'turnoff') ? '' : 'none';
+        document.getElementById('pm-view-blocked').style.display = (view === 'blocked') ? '' : 'none';
+
+        var crumbMap = {
+            new: 'New dialogue',
+            conversations: 'My conversations',
+            archive: 'Archive',
+            turnoff: isUserPmOff(currentUser) ? 'Turn on PM' : 'Confirm turning off',
+            blocked: 'Blocked users'
+        };
+        document.getElementById('pm-crumb-current').textContent = crumbMap[view] || 'My conversations';
+
+        if (view === 'conversations' || view === 'archive') renderFolder(view);
+        if (view === 'blocked') renderBlocked();
+        if (view === 'turnoff') updateTurnOffNavLabel();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('#pm-nav-folders a, #pm-nav-options a'), function (a) {
+        a.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            switchView(a.getAttribute('data-view'));
+        });
+    });
+
+    document.getElementById('pm-crumb-root').addEventListener('click', function (ev) {
+        ev.preventDefault();
+        switchView('conversations');
+    });
+    document.getElementById('pm-compose-cancel').addEventListener('click', function (ev) {
+        ev.preventDefault();
+        switchView('conversations');
+    });
+    document.getElementById('pm-turnoff-back').addEventListener('click', function (ev) {
+        ev.preventDefault();
+        switchView('conversations');
+    });
+
+    function openMessage(msg) {
+        if (msg.to && msg.to.toLowerCase() === currentUser.toLowerCase() && !msg.read) {
+            var all = F.getPMs();
+            all.forEach(function (m) { if (m.id === msg.id) m.read = true; });
+            F.savePMs(all);
+        }
+        var other = (msg.from && msg.from.toLowerCase() === currentUser.toLowerCase()) ? msg.to : msg.from;
+        var archived = isArchivedForMe(msg);
+        viewer.style.display = '';
+        viewer.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
+            + '<strong>' + F.esc(F.censorText(msg.subject)) + '</strong>'
+            + '<span style="font-size:10.5px;color:#8b93a7;">' + F.esc(F.fmtDate(msg.time)) + '</span>'
+            + '</div>'
+            + '<div style="font-size:11px;color:#a78bfa;margin:4px 0 10px;">From: <a href="profile.html?user=' + encodeURIComponent(msg.from) + '">' + F.esc(msg.from) + '</a> &rarr; To: <a href="profile.html?user=' + encodeURIComponent(msg.to) + '">' + F.esc(msg.to) + '</a></div>'
+            + '<div style="white-space:pre-wrap;line-height:1.45;margin-bottom:12px;">' + F.esc(F.censorText(msg.body)) + '</div>'
+            + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+            + '<button type="button" class="button" id="pm-reply-btn">Reply</button>'
+            + '<button type="button" class="button" id="pm-arch-btn">' + (archived ? 'Move to My conversations' : 'Archive') + '</button>'
+            + (other ? '<button type="button" class="button" id="pm-block-sender-btn">Block ' + F.esc(other) + '</button>' : '')
+            + '<button type="button" class="button" id="pm-del-btn">Delete</button>'
+            + '</div>';
+
+        document.getElementById('pm-reply-btn').addEventListener('click', function () {
+            document.getElementById('pm-to').value = other;
+            document.getElementById('pm-subject').value = msg.subject.indexOf('Re: ') === 0 ? msg.subject : ('Re: ' + msg.subject);
+            document.getElementById('pm-body').value = '';
+            switchView('new');
+        });
+
+        document.getElementById('pm-arch-btn').addEventListener('click', function () {
+            var all = F.getPMs();
+            all.forEach(function (m) {
+                if (m.id !== msg.id) return;
+                if (!Array.isArray(m.archivedBy)) m.archivedBy = [];
+                var idx = m.archivedBy.findIndex(function (u) { return u.toLowerCase() === currentUser.toLowerCase(); });
+                if (idx >= 0) m.archivedBy.splice(idx, 1);
+                else m.archivedBy.push(currentUser);
+            });
+            F.savePMs(all);
+            viewer.style.display = 'none';
+            renderFolder(activeView);
+        });
+
+        var blockSenderBtn = document.getElementById('pm-block-sender-btn');
+        if (blockSenderBtn) {
+            blockSenderBtn.addEventListener('click', function () {
+                var blocked = getBlockedList(currentUser);
+                if (!blocked.some(function (u) { return u.toLowerCase() === other.toLowerCase(); })) {
+                    blocked.push(other);
+                    setBlockedList(currentUser, blocked);
+                }
+                switchView('blocked');
+            });
+        }
+
+        document.getElementById('pm-del-btn').addEventListener('click', function () {
+            F.savePMs(F.getPMs().filter(function (m) { return m.id !== msg.id; }));
+            viewer.style.display = 'none';
+            renderFolder(activeView);
+        });
+    }
+
+    function renderFolder(folder) {
+        var allMine = myMessages();
+        var activeList = allMine.filter(function (m) { return !isArchivedForMe(m); }).slice().reverse();
+        var archiveList = allMine.filter(function (m) { return isArchivedForMe(m); }).slice().reverse();
+
+        document.getElementById('pm-conv-count').textContent = String(activeList.length);
+        var list = folder === 'archive' ? archiveList : activeList;
+        var container = document.getElementById('pm-folder-content');
+        var heading = document.getElementById('pm-folder-heading');
+
+        if (!list.length) {
+            heading.textContent = 'Info';
+            container.innerHTML =
+                '<fieldset><legend>Attention!!!</legend><div class="infldset" style="padding:10px 8px;">'
+                + '<p>' + (isUserPmOff(currentUser) ? 'PM is currently turned off for your account.' : 'There are no dialogues in this folder.') + '</p>'
+                + '</div></fieldset>';
+            return;
+        }
+
+        heading.textContent = folder === 'archive' ? 'Archive' : 'My conversations';
+        var tbl = document.createElement('table');
+        tbl.className = 'pm-table';
+        tbl.innerHTML = '<tr><th>Subject</th><th>With</th><th>Date</th></tr>';
+        list.forEach(function (m) {
+            var isIncoming = m.to && m.to.toLowerCase() === currentUser.toLowerCase();
+            var other = isIncoming ? m.from : m.to;
+            var row = tbl.insertRow(-1);
+            row.className = 'pm-row' + (isIncoming && !m.read ? ' unread' : '');
+            row.style.cursor = 'pointer';
+            row.insertCell(0).textContent = F.censorText(m.subject);
+            row.insertCell(1).textContent = (isIncoming ? 'From ' : 'To ') + other;
+            row.insertCell(2).textContent = F.fmtDate(m.time);
+            row.addEventListener('click', function () { openMessage(m); });
+        });
+        container.innerHTML = '';
+        container.appendChild(tbl);
+    }
+
+    document.getElementById('pm-compose-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var toInput = document.getElementById('pm-to').value.trim();
+        var subj = document.getElementById('pm-subject').value.trim();
+        var body = document.getElementById('pm-body').value.trim();
+        var status = document.getElementById('pm-status');
+
+        if (isUserPmOff(currentUser)) {
+            status.style.color = '#ff6b6b';
+            status.textContent = 'You turned off PM. Re-enable PM in Options first.';
+            return;
+        }
+        var recipient = F.users().find(function (u) {
+            return u.username && u.username.toLowerCase() === toInput.toLowerCase();
+        });
+        if (!recipient) {
+            status.style.color = '#ff6b6b';
+            status.textContent = 'User "' + toInput + '" not found.';
+            return;
+        }
+        if (isUserPmOff(recipient.username)) {
+            status.style.color = '#ff6b6b';
+            status.textContent = recipient.username + ' has turned off private messages.';
+            return;
+        }
+        var theirBlocked = getBlockedList(recipient.username);
+        if (theirBlocked.some(function (u) { return u.toLowerCase() === currentUser.toLowerCase(); })) {
+            status.style.color = '#ff6b6b';
+            status.textContent = 'You cannot send private messages to ' + recipient.username + '.';
+            return;
+        }
+
+        var pms = F.getPMs();
+        pms.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            from: currentUser,
+            to: recipient.username,
+            subject: subj,
+            body: body,
+            time: new Date().toISOString(),
+            read: false,
+            archivedBy: []
+        });
+        F.savePMs(pms);
+        F.addNotification(recipient.username, currentUser + ' sent you a PM: ' + subj, 'pm.html');
+        document.getElementById('pm-compose-form').reset();
+        status.style.color = '#7CFC98';
+        status.textContent = 'Message sent to ' + recipient.username + '.';
+        switchView('conversations');
+    });
+
+    document.getElementById('pm-turnoff-confirm').addEventListener('click', function () {
+        var all = readProfiles();
+        if (!all[currentUser]) all[currentUser] = {};
+        if (isUserPmOff(currentUser)) {
+            all[currentUser].pmOff = false;
+            saveProfiles(all);
+        } else {
+            all[currentUser].pmOff = true;
+            saveProfiles(all);
+            var low = currentUser.toLowerCase();
+            F.savePMs(F.getPMs().filter(function (m) {
+                return (!m.to || m.to.toLowerCase() !== low) && (!m.from || m.from.toLowerCase() !== low);
+            }));
+        }
+        updateTurnOffNavLabel();
+        switchView('conversations');
+    });
+
+    function fmtReg(iso) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '—';
+        return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '-' + d.getFullYear();
+    }
+
+    function renderBlocked() {
+        var tbl = document.getElementById('pm-blocked-table');
+        tbl.innerHTML = '<tr><th>Username</th><th>Title</th><th>Registered</th><th style="width:28px;text-align:center;"><input type="checkbox" id="pm-block-select-all" aria-label="Select all" /></th></tr>';
+        var list = getBlockedList(currentUser);
+        if (!list.length) {
+            var r = tbl.insertRow(-1);
+            var td = r.insertCell(0);
+            td.colSpan = 4;
+            td.textContent = 'Empty.';
+            return;
+        }
+        list.forEach(function (uname) {
+            var acc = F.users().find(function (u) { return u.username && u.username.toLowerCase() === uname.toLowerCase(); });
+            var prof = F.profileOf(uname);
+            var row = tbl.insertRow(-1);
+            row.insertCell(0).innerHTML = '<a href="profile.html?user=' + encodeURIComponent(uname) + '">' + F.esc(uname) + '</a>';
+            row.insertCell(1).textContent = prof.title || (acc ? F.formatRoleLabel(acc.role) : '—');
+            row.insertCell(2).textContent = acc ? fmtReg(acc.createdAt) : '—';
+            var cbCell = row.insertCell(3);
+            cbCell.style.textAlign = 'center';
+            cbCell.innerHTML = '<input type="checkbox" class="pm-block-cb" value="' + F.esc(uname) + '" />';
+        });
+
+        document.getElementById('pm-block-select-all').addEventListener('change', function (ev) {
+            Array.prototype.forEach.call(tbl.querySelectorAll('.pm-block-cb'), function (cb) {
+                cb.checked = ev.target.checked;
+            });
+        });
+    }
+
+    document.getElementById('pm-block-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var inp = document.getElementById('pm-block-input');
+        var msgEl = document.getElementById('pm-block-msg');
+        var targetName = inp.value.trim();
+        if (!targetName) return;
+        var targetAcc = F.users().find(function (u) { return u.username && u.username.toLowerCase() === targetName.toLowerCase(); });
+        if (!targetAcc || targetAcc.username.toLowerCase() === currentUser.toLowerCase()) {
+            msgEl.style.color = '#ff6b6b';
+            msgEl.textContent = 'Invalid username.';
+            return;
+        }
+        var blocked = getBlockedList(currentUser);
+        if (!blocked.some(function (u) { return u.toLowerCase() === targetAcc.username.toLowerCase(); })) {
+            blocked.push(targetAcc.username);
+            setBlockedList(currentUser, blocked);
+        }
+        inp.value = '';
+        msgEl.style.color = '#7CFC98';
+        msgEl.textContent = 'Blocked ' + targetAcc.username + '.';
+        renderBlocked();
+    });
+
+    document.getElementById('pm-unblock-selected').addEventListener('click', function () {
+        var checked = Array.prototype.map.call(
+            document.querySelectorAll('.pm-block-cb:checked'),
+            function (cb) { return cb.value.toLowerCase(); }
+        );
+        if (!checked.length) return;
+        var next = getBlockedList(currentUser).filter(function (u) {
+            return checked.indexOf(u.toLowerCase()) === -1;
+        });
+        setBlockedList(currentUser, next);
+        renderBlocked();
+    });
+
+    updateTurnOffNavLabel();
+    renderFolder('conversations');
+
+    var toParam = new URLSearchParams(location.search).get('to');
+    if (toParam) {
+        document.getElementById('pm-to').value = toParam;
+        switchView('new');
+    } else {
+        switchView('conversations');
+    }
+})();
+</script>
+</body>
+</html>

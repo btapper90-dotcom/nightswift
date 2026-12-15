@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: nightswift-xyz
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    disk:
+      name: nightswift-account-data
+      mountPath: /opt/render/project/src/storage
+      sizeGB: 1
+    envVars:
+      - key: NIGHTSWIFT_DATA_DIR
+        value: /opt/render/project/src/storage
+      - key: NIGHTSWIFT_ADMIN_TOKEN
+        generateValue: true

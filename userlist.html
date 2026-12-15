@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>User list / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>
+		.gid1 {color: #B4E61E; font-weight: bold}
+		.gid2 {color: #FECC01; font-weight: bold}
+		.gid5 {color: #FF0000; font-weight: bold}
+		.userlist-table { width: 100%; border-collapse: collapse; }
+		.userlist-table th, .userlist-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(76, 58, 134, 0.5); }
+		.userlist-table th { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; font-weight: bold; border-bottom: 2px solid #8b5cf6; }
+		.userlist-table tr:last-child td { border-bottom: none; }
+		.userlist-table td a.user-link { color: #67e8f9; font-weight: bold; }
+		.userlist-table td a.user-link.role-owner { color: #B4E61E; }
+		.userlist-table td a.user-link.role-admin { color: #FECC01; }
+		.userlist-table td a.user-link:hover { color: #a78bfa; text-shadow: 0 0 8px rgba(167, 139, 250, 0.6); }
+		.user-avatar-sm { width: 22px; height: 22px; border-radius: 4px; object-fit: cover; border: 1px solid #4c3a86; vertical-align: middle; margin-right: 8px; }
+		.status-online { color: #7cfc98; font-weight: bold; }
+		.status-offline { color: #8b93a7; }
+	</style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+    if (!localStorage.getItem('authed')) location.replace('login.html');
+</script>
+
+<div id="punuserlist" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist" class="isactive"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div class="blockform">
+	<h2><span>User search</span></h2>
+	<div class="box">
+		<form id="userlist-search-form" method="get" action="userlist.html">
+			<div class="inform">
+				<fieldset>
+					<legend>Find and sort users</legend>
+					<div class="infldset">
+						<label class="conl" for="ul-username">Username<br />
+							<input id="ul-username" type="text" name="username" size="25" maxlength="25" />
+						</label>
+						<label class="conl" for="ul-group">User group<br />
+							<select id="ul-group" name="show_group">
+								<option value="">All</option>
+							</select>
+						</label>
+						<label class="conl" for="ul-sort-by">Sort by<br />
+							<select id="ul-sort-by" name="sort_by">
+								<option value="username">Username</option>
+								<option value="registered">Registered</option>
+								<option value="posts">No. of posts</option>
+							</select>
+						</label>
+						<label class="conl" for="ul-sort-order">Sort order<br />
+							<select id="ul-sort-order" name="sort_dir">
+								<option value="asc">Ascending</option>
+								<option value="desc">Descending</option>
+							</select>
+						</label>
+						<p class="clearb">Enter a username to search for and/or a user group to filter by. The username field can be left blank. Use the wildcard character * for partial matches. Sort users by name, date registered or number of posts and in ascending/descending order.</p>
+					</div>
+				</fieldset>
+			</div>
+			<p class="buttons"><input type="submit" class="button" value="Submit" /></p>
+		</form>
+	</div>
+</div>
+
+<div class="pages-bar">
+	<div id="ul-pages-top">Pages: <strong>1</strong></div>
+</div>
+
+<div class="block">
+	<h2><span>User list</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<table class="userlist-table">
+				<thead>
+					<tr id="userlist-head-row">
+						<th>Username</th>
+						<th>Title</th>
+						<th>Group</th>
+						<th>Posts</th>
+						<th>Registered</th>
+						<th>Status</th>
+					</tr>
+				</thead>
+				<tbody id="userlist-tbody"></tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<div class="pages-bar">
+	<div id="ul-pages-bottom">Pages: <strong>1</strong></div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired and Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/forum.js"></script>
+<script src="js/community.js"></script>
+<script src="js/effects.js"></script>
+<script>
+(function () {
+    var F = window.Forum;
+    var C = window.Community;
+    var tbody = document.getElementById('userlist-tbody');
+    var headRow = document.getElementById('userlist-head-row');
+    var groupSelect = document.getElementById('ul-group');
+    var usernameInput = document.getElementById('ul-username');
+    var sortBySelect = document.getElementById('ul-sort-by');
+    var sortOrderSelect = document.getElementById('ul-sort-order');
+    var pagesTop = document.getElementById('ul-pages-top');
+    var pagesBottom = document.getElementById('ul-pages-bottom');
+
+    var currentUser = localStorage.getItem('currentUser') || '';
+    var currentAccount = F.users().find(function (u) {
+        return u.username && u.username.toLowerCase() === currentUser.toLowerCase();
+    });
+    var currentRole = currentAccount && currentAccount.role ? currentAccount.role.toLowerCase() : 'member';
+    var isAdmin = currentRole === 'owner' || currentRole === 'admin';
+    var threads = [];
+    var currentPage = 1;
+    var perPage = 25;
+
+    if (isAdmin) {
+        var hwidTh = document.createElement('th');
+        hwidTh.textContent = 'UID';
+        headRow.appendChild(hwidTh);
+        hwidTh = document.createElement('th');
+        hwidTh.textContent = 'HWID';
+        headRow.appendChild(hwidTh);
+        var actionTh = document.createElement('th');
+        actionTh.textContent = 'Actions';
+        headRow.appendChild(actionTh);
+    }
+
+    function populateGroupFilter() {
+        var prev = groupSelect.value;
+        groupSelect.innerHTML = '<option value="">All</option>';
+        var seen = {};
+        function addOpt(val, label) {
+            var low = val.toLowerCase();
+            if (seen[low]) return;
+            seen[low] = true;
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            groupSelect.appendChild(opt);
+        }
+        F.roleOptions().forEach(function (r) {
+            addOpt(r, F.formatRoleLabel(r));
+        });
+        addOpt('premium', 'Premium');
+        F.users().forEach(function (u) {
+            if (u.role) addOpt(u.role, F.formatRoleLabel(u.role));
+        });
+        if (prev) groupSelect.value = prev;
+    }
+
+    function postCountFor(username) {
+        var count = 0;
+        threads.forEach(function (t) {
+            t.posts.forEach(function (p) {
+                if (p.author && p.author.toLowerCase() === username.toLowerCase()) count++;
+            });
+        });
+        return count;
+    }
+
+    function fmtRegistered(iso) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '—';
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return mm + '-' + dd + '-' + d.getFullYear();
+    }
+
+    function wildcardMatch(val, query) {
+        if (!query) return true;
+        var escaped = query.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+        var re = new RegExp(query.indexOf('*') !== -1 ? ('^' + escaped + '$') : escaped, 'i');
+        return re.test(String(val || ''));
+    }
+
+    function kickAndDeleteUser(uname) {
+        var users = F.users().filter(function (u) {
+            return !u.username || u.username.toLowerCase() !== uname.toLowerCase();
+        });
+        localStorage.setItem('users', JSON.stringify(users));
+        var profiles = JSON.parse(localStorage.getItem('profiles') || '{}');
+        Object.keys(profiles).forEach(function (k) {
+            if (k.toLowerCase() === uname.toLowerCase()) delete profiles[k];
+        });
+        localStorage.setItem('profiles', JSON.stringify(profiles));
+        localStorage.removeItem('seen_' + uname);
+        if (currentUser.toLowerCase() === uname.toLowerCase()) {
+            localStorage.removeItem('authed');
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('user');
+            localStorage.removeItem('plan');
+            location.replace('login.html');
+            return;
+        }
+        render();
+    }
+
+    function renderPagination(totalPages) {
+        [pagesTop, pagesBottom].forEach(function (container) {
+            container.innerHTML = 'Pages: ';
+            for (var p = 1; p <= totalPages; p++) {
+                (function (pageNum) {
+                    if (pageNum === currentPage) {
+                        var st = document.createElement('strong');
+                        st.textContent = String(pageNum);
+                        container.appendChild(st);
+                    } else {
+                        var a = document.createElement('a');
+                        a.href = '#page-' + pageNum;
+                        a.textContent = String(pageNum);
+                        a.addEventListener('click', function (ev) {
+                            ev.preventDefault();
+                            currentPage = pageNum;
+                            render();
+                        });
+                        container.appendChild(a);
+                    }
+                })(p);
+            }
+        });
+    }
+
+    function render() {
+        populateGroupFilter();
+        tbody.innerHTML = '';
+        var uQuery = usernameInput.value.trim();
+        var gFilter = groupSelect.value.trim().toLowerCase();
+        var sortBy = sortBySelect.value;
+        var sortOrder = sortOrderSelect.value;
+        var profiles = JSON.parse(localStorage.getItem('profiles') || '{}');
+        var now = Date.now();
+
+        var list = F.users().filter(function (u) {
+            if (!u.username) return false;
+            if (!wildcardMatch(u.username, uQuery)) return false;
+            if (gFilter) {
+                if (gFilter === 'premium') {
+                    if (!u.plan) return false;
+                } else {
+                    var r = (u.role || 'member').toLowerCase();
+                    if (r !== gFilter && F.formatRoleLabel(r).toLowerCase() !== gFilter) return false;
+                }
+            }
+            return true;
+        }).map(function (u) {
+            return { user: u, posts: postCountFor(u.username) };
+        });
+
+        list.sort(function (a, b) {
+            var res = 0;
+            if (sortBy === 'posts') {
+                res = a.posts - b.posts;
+            } else if (sortBy === 'registered') {
+                res = new Date(a.user.createdAt || 0).getTime() - new Date(b.user.createdAt || 0).getTime();
+            } else {
+                res = String(a.user.username).localeCompare(String(b.user.username));
+            }
+            return sortOrder === 'desc' ? -res : res;
+        });
+
+        var totalPages = Math.max(1, Math.ceil(list.length / perPage));
+        if (currentPage > totalPages) currentPage = totalPages;
+        renderPagination(totalPages);
+
+        var start = (currentPage - 1) * perPage;
+        var pageItems = list.slice(start, start + perPage);
+
+        if (!pageItems.length) {
+            var emptyTr = document.createElement('tr');
+            emptyTr.innerHTML = '<td colspan="' + (isAdmin ? 9 : 6) + '" style="color:#8b93a7;">No matching users found.</td>';
+            tbody.appendChild(emptyTr);
+            return;
+        }
+
+        pageItems.forEach(function (entry) {
+            var u = entry.user;
+            var uname = u.username;
+            var prof = profiles[uname] || {};
+            var roleLow = (u.role || 'member').toLowerCase();
+            var group = F.formatRoleLabel(u.role);
+            if (u.plan) group += ' • ' + u.plan;
+            var isOnline = !!u.isOnline;
+
+            var tr = document.createElement('tr');
+            var href = 'profile.html?user=' + encodeURIComponent(uname);
+            var avatar = F.esc(prof.pfp || 'logo.svg');
+            var roleCls = roleLow === 'owner' ? ' role-owner' : (roleLow === 'admin' ? ' role-admin' : '');
+            tr.innerHTML =
+                '<td><a class="user-link' + roleCls + '" href="' + href + '"><img class="user-avatar-sm" src="' + avatar + '" alt="" /><span></span></a></td>' +
+                '<td></td>' +
+                '<td></td>' +
+                '<td></td>' +
+                '<td></td>' +
+                '<td class="' + (isOnline ? 'status-online' : 'status-offline') + '">' + (isOnline ? 'Online' : 'Offline') + '</td>';
+            tr.querySelector('.user-link span').textContent = uname;
+            tr.children[1].textContent = prof.title || (roleLow === 'owner' || roleLow === 'admin' ? F.formatRoleLabel(u.role) : '—');
+
+            if (isAdmin) {
+                var roleSel = document.createElement('select');
+                var opts = F.roleOptions();
+                var curRole = (u.role || 'member').trim();
+                if (!opts.some(function (r) { return r.toLowerCase() === curRole.toLowerCase(); })) {
+                    opts.push(curRole);
+                }
+                opts.forEach(function (r) {
+                    var o = document.createElement('option');
+                    o.value = r;
+                    o.textContent = F.formatRoleLabel(r);
+                    if (curRole.toLowerCase() === r.toLowerCase()) o.selected = true;
+                    roleSel.appendChild(o);
+                });
+                var customOpt = document.createElement('option');
+                customOpt.value = '__custom__';
+                customOpt.textContent = 'Custom role...';
+                roleSel.appendChild(customOpt);
+                roleSel.addEventListener('change', function () {
+                    var nextRole = roleSel.value;
+                    if (nextRole === '__custom__') {
+                        var typed = prompt('Enter any role name for ' + uname + ':', curRole);
+                        if (!typed || !typed.trim()) { render(); return; }
+                        nextRole = typed.trim();
+                    }
+                    F.setUserRole(uname, nextRole);
+                    render();
+                });
+                tr.children[2].appendChild(roleSel);
+                if (u.plan) {
+                    var planSpan = document.createElement('span');
+                    planSpan.style.cssText = 'margin-left:6px;font-size:10px;color:#ffd400;';
+                    planSpan.textContent = u.plan;
+                    tr.children[2].appendChild(planSpan);
+                }
+            } else {
+                tr.children[2].textContent = group;
+            }
+
+            tr.children[3].textContent = String(entry.posts);
+            tr.children[4].textContent = fmtRegistered(u.createdAt);
+
+            if (isAdmin) {
+                var tdUid = document.createElement('td');
+                tdUid.innerHTML = '<code>' + F.esc(u.uid || '—') + '</code>';
+                tr.appendChild(tdUid);
+                var tdHwid = document.createElement('td');
+                tdHwid.innerHTML = '<code>' + F.esc(u.hwid || 'Unbound') + '</code>';
+                tr.appendChild(tdHwid);
+
+                var tdAction = document.createElement('td');
+                var resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'button';
+                resetBtn.textContent = 'Reset HWID';
+                resetBtn.style.marginRight = '6px';
+                resetBtn.addEventListener('click', function () {
+                    var token=localStorage.getItem('authToken')||'';
+                    fetch('/api/admin/users/'+encodeURIComponent(uname)+'/hwid-reset',{method:'POST',headers:{authorization:'Bearer '+token}}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Reset failed');return d;});}).then(function(){u.hwid='';render();}).catch(function(e){alert(e.message);});
+                });
+                tdAction.appendChild(resetBtn);
+
+                var btn = document.createElement('a');
+                btn.className = 'button';
+                btn.textContent = 'Manage profile';
+                btn.href = 'profile.html?user=' + encodeURIComponent(uname) + '&manage=1#administration';
+                tdAction.appendChild(btn);
+                tr.appendChild(tdAction);
+            }
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    document.getElementById('userlist-search-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        currentPage = 1;
+        render();
+    });
+
+    var token=localStorage.getItem('authToken')||'';
+    if(!token){tbody.innerHTML='<tr><td colspan="9">Sign in to load the shared member list.</td></tr>';return;}
+    C.users().then(function(data){
+        var users=data.users||[];
+        return C.topics().then(function(topicData){
+            threads=topicData.topics||[];
+            localStorage.setItem('users',JSON.stringify(users));
+            var me=users.find(function(u){return u.username.toLowerCase()===currentUser.toLowerCase();});
+            if(me&&['admin','owner'].indexOf(String(me.role||'').toLowerCase())!==-1){
+                isAdmin=true;
+                if(headRow.children.length===6){['UID','HWID','Actions'].forEach(function(label){var th=document.createElement('th');th.textContent=label;headRow.appendChild(th);});}
+                return C.request('/api/admin/users').then(function(adminData){localStorage.setItem('users',JSON.stringify(adminData.users||users));render();});
+            }
+            render();
+        });
+    }).catch(function(e){tbody.innerHTML='<tr><td colspan="9">'+F.esc(e.message)+'</td></tr>';});
+})();
+</script>
+</body>
+</html>

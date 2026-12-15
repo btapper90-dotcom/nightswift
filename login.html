@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Login / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>.gid1 {color: #B4E61E; font-weight: bold} .gid2 {color: #FECC01; font-weight: bold} .gid5 {color: #FF0000; font-weight: bold} </style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+    if (localStorage.getItem('authed')) location.replace('index.html');
+</script>
+
+<div id="punlogin" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div id="login-error" class="block" style="display:none">
+	<h2><span>Error</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<p class="warntext">Wrong username or password.</p>
+		</div>
+	</div>
+</div>
+<div id="forgot-info" class="block" style="display:none">
+	<h2><span>Password recovery</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<p>If you have forgotten your password, please contact an administrator for assistance.</p>
+		</div>
+	</div>
+</div>
+<div class="blockform">
+	<h2><span>Login</span></h2>
+	<div class="box">
+		<form id="login" method="post" action="login.html">
+		<div class="inform">
+			<input type="hidden" name="form_sent" value="1" />
+			<fieldset>
+				<legend>Enter your username and password below</legend>
+				<div class="infldset">
+					<label class="conl" for="fld_username"><strong>Username</strong><br /><input type="text" name="req_username" id="fld_username" size="25" maxlength="25" autocomplete="username" required="required" /></label>
+					<label class="conl" for="fld_password"><strong>Password</strong><br /><input type="password" name="req_password" id="fld_password" size="25" maxlength="25" autocomplete="current-password" required="required" /></label>
+					<div class="rbox clearb">
+						<label><input type="checkbox" name="save_pass" id="fld_save_pass" value="1" checked="checked" />Log me in automatically each time I visit.</label>
+					</div>
+					<p class="clearb">If you have not registered or have forgotten your password click on the appropriate link below.</p>
+					<p class="actions"><span><a href="register.html">Not registered yet?</a></span> <span><a href="#forgot" id="forgot-password-link">Forgotten your password?</a></span></p>
+				</div>
+			</fieldset>
+		</div>
+		<div class="inform">
+			<fieldset>
+				<legend>Two factor authentication</legend>
+				<div class="infldset">
+					<label for="fld_twofa"><strong>2FA code</strong><br /><input type="text" id="fld_twofa" size="25" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+					<p>This field can be ignored if two factor authentication is not enabled on your account.</p>
+				</div>
+			</fieldset>
+		</div>
+		<p class="buttons"><input type="submit" class="button" name="login" value="Login" /></p>
+		</form>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired and Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/local-auth.js"></script>
+<script src="js/effects.js"></script>
+<script>
+if(new URLSearchParams(location.search).get('banned')==='1'){
+    var banErr=document.getElementById('login-error');
+    if(banErr){banErr.querySelector('.warntext').textContent='Your account has been banned.';banErr.style.display='';}
+}
+document.getElementById('forgot-password-link').addEventListener('click',function(e){e.preventDefault();var info=document.getElementById('forgot-info');info.style.display=info.style.display==='none'?'':'none';});
+document.getElementById('login').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var username=document.getElementById('fld_username').value.trim();
+    var password=document.getElementById('fld_password').value;
+    var savePass=document.getElementById('fld_save_pass').checked;
+    var users=[];try{users=JSON.parse(localStorage.getItem('users')||'[]')}catch(ex){}
+    if(!Array.isArray(users))users=[];
+    var error=document.getElementById('login-error'),errText=error.querySelector('.warntext');
+    error.style.display='none';
+    try{
+        if(window.NightSwiftLocalAuth&&window.NightSwiftLocalAuth.isFileMode){
+            var localAccount=await window.NightSwiftLocalAuth.login(username,password);
+            var localBans=[];try{localBans=JSON.parse(localStorage.getItem('bans')||'[]')}catch(ex){}
+            var localNow=Date.now();
+            var localBan=Array.isArray(localBans)&&localBans.find(function(b){if(b.expires){var exp=new Date(b.expires+'T23:59:59').getTime();if(!isNaN(exp)&&exp<localNow)return false;}return(b.username&&b.username.toLowerCase()===localAccount.username.toLowerCase())||(localAccount.email&&b.email&&b.email.toLowerCase()===localAccount.email.toLowerCase());});
+            if(localBan)throw new Error('Account banned: '+(localBan.reason||'Banned by administrator.'));
+            localAccount.lastLogin=new Date().toISOString();
+            var localUsers=[];try{localUsers=JSON.parse(localStorage.getItem('users')||'[]')}catch(ex){}
+            var localIndex=localUsers.findIndex(function(u){return u.username&&u.username.toLowerCase()===localAccount.username.toLowerCase()});
+            if(localIndex>=0)localUsers[localIndex]=localAccount;else localUsers.push(localAccount);
+            localStorage.setItem('users',JSON.stringify(localUsers));
+            localStorage.setItem('authToken','local-file-session');
+            localStorage.setItem('authed','1');
+            localStorage.setItem('currentUser',localAccount.username);
+            localStorage.setItem('autoLogin',savePass?'1':'0');
+            localStorage.removeItem('plan');
+            location.href='index.html';
+            return;
+        }
+        var response=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:username,password:password,hwid:window.getDeviceHwid()})});
+        var result=await response.json();
+        if(!response.ok)throw new Error(result.error||'Sign in failed.');
+        var account=result.account;
+        var bans=[];try{bans=JSON.parse(localStorage.getItem('bans')||'[]')}catch(ex){}
+        var now=Date.now();
+        var activeBan=Array.isArray(bans)&&bans.find(function(b){if(b.expires){var exp=new Date(b.expires+'T23:59:59').getTime();if(!isNaN(exp)&&exp<now)return false;}return(b.username&&b.username.toLowerCase()===account.username.toLowerCase())||(account.email&&b.email&&b.email.toLowerCase()===account.email.toLowerCase());});
+        if(activeBan)throw new Error('Account banned: '+(activeBan.reason||'Banned by administrator.'));
+        var idx=users.findIndex(function(u){return u.username&&u.username.toLowerCase()===account.username.toLowerCase()});
+        var localAccount=idx>=0?users[idx]:{};
+        account=Object.assign({},localAccount,account,{lastLogin:new Date().toISOString()});
+        var hwid=window.getDeviceHwid();
+        if(!account.hwid){account.hwid=hwid;var profiles={};try{profiles=JSON.parse(localStorage.getItem('profiles')||'{}')}catch(ex){}if(!profiles[account.username])profiles[account.username]={};profiles[account.username].hwid=hwid;localStorage.setItem('profiles',JSON.stringify(profiles));}
+        else if(account.hwid!==hwid&&(account.role||'').toLowerCase()!=='owner')throw new Error('HWID mismatch for this account. Request an HWID reset from the owner.');
+        if(idx>=0)users[idx]=account;else users.push(account);
+        localStorage.setItem('users',JSON.stringify(users));
+        localStorage.setItem('authToken',result.token);
+        if(account.plan)localStorage.setItem('plan',account.plan);else localStorage.removeItem('plan');
+        localStorage.setItem('authed','1');localStorage.setItem('currentUser',account.username);localStorage.setItem('autoLogin',savePass?'1':'0');
+        var redirect=account.subRedirectPending?'download.html':'index.html';
+        if(account.subRedirectPending){account.subRedirectPending=false;users[idx>=0?idx:users.length-1]=account;localStorage.setItem('users',JSON.stringify(users));}
+        location.href=redirect;
+    }catch(ex){errText.textContent=ex.message==='Failed to fetch'?'The account server is unavailable. Please try again later.':ex.message;error.style.display='';}
+});
+</script>
+</body>
+</html>

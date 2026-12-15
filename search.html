@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Search / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+if (!localStorage.getItem('authed')) location.replace('login.html');
+</script>
+<div id="punsearch" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch" class="isactive"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div class="blockform">
+	<h2><span>Search</span></h2>
+	<div class="box">
+		<form id="search-form" method="get" action="search.html">
+			<div class="inform">
+				<fieldset>
+					<legend>Enter your search criteria</legend>
+					<div class="infldset">
+						<label class="conl" for="search-keywords">Keyword search<br />
+							<input id="search-keywords" type="text" name="keywords" size="35" maxlength="100" />
+						</label>
+						<label class="conl" for="search-author">Author search<br />
+							<input id="search-author" type="text" name="author" size="25" maxlength="25" />
+						</label>
+						<p class="clearb">To search by keyword, enter a term or terms to search for. Separate terms with spaces. Use AND, OR and NOT to refine your search. To search by author enter the username of the author whose posts you wish to search for. Use wildcard character * for partial matches.</p>
+					</div>
+				</fieldset>
+			</div>
+
+			<div class="inform">
+				<fieldset>
+					<legend>Select where to search</legend>
+					<div class="infldset">
+						<div class="conl" style="margin-right:18px;">
+							<label>Forum<br /></label>
+							<div id="search-forum-list" class="search-forum-box"></div>
+						</div>
+						<label class="conl" for="search-in">Search in<br />
+							<select id="search-in" name="search_in">
+								<option value="both">Message text and topic subject</option>
+								<option value="message">Message text only</option>
+								<option value="subject">Topic subject only</option>
+							</select>
+						</label>
+						<p class="clearb">Choose in which forum you would like to search and if you would like to search in topic subjects, message text or both. If no forums are selected, all forums will be searched.</p>
+					</div>
+				</fieldset>
+			</div>
+
+			<div class="inform">
+				<fieldset>
+					<legend>Select how to view search results</legend>
+					<div class="infldset">
+						<label class="conl" for="search-sort-by">Sort by<br />
+							<select id="search-sort-by" name="sort_by">
+								<option value="time">Post time</option>
+								<option value="author">Author</option>
+								<option value="subject">Subject</option>
+								<option value="forum">Forum</option>
+							</select>
+						</label>
+						<label class="conl" for="search-sort-dir">Sort order<br />
+							<select id="search-sort-dir" name="sort_dir">
+								<option value="desc">Descending</option>
+								<option value="asc">Ascending</option>
+							</select>
+						</label>
+						<label class="conl" for="search-show-as">Show results as<br />
+							<select id="search-show-as" name="show_as">
+								<option value="topics">Topics</option>
+								<option value="posts">Posts</option>
+							</select>
+						</label>
+						<p class="clearb">You can choose how you wish to sort and show your results.</p>
+					</div>
+				</fieldset>
+			</div>
+
+			<p class="buttons"><input type="submit" class="button" id="search-btn" value="Submit" /></p>
+		</form>
+	</div>
+</div>
+
+<div id="search-results-block" class="block" style="display:none">
+	<h2><span id="search-results-heading">Search results</span></h2>
+	<div class="box">
+		<div class="inbox" id="search-results"></div>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired and Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/forum.js"></script>
+<script src="js/community.js"></script>
+<script src="js/effects.js"></script>
+<script>
+(function () {
+    var F = window.Forum;
+    var C = window.Community;
+    var forumListEl = document.getElementById('search-forum-list');
+    var kwInput = document.getElementById('search-keywords');
+    var authorInput = document.getElementById('search-author');
+    var searchInEl = document.getElementById('search-in');
+    var sortByEl = document.getElementById('search-sort-by');
+    var sortDirEl = document.getElementById('search-sort-dir');
+    var showAsEl = document.getElementById('search-show-as');
+    var resultsBlock = document.getElementById('search-results-block');
+    var resultsHeading = document.getElementById('search-results-heading');
+    var resultsEl = document.getElementById('search-results');
+
+    // Render dynamic categories & forums from Forum.getStructure()
+    F.getStructure().forEach(function (cat) {
+        var catDiv = document.createElement('div');
+        catDiv.className = 'search-forum-cat';
+        catDiv.textContent = cat.cat;
+        forumListEl.appendChild(catDiv);
+
+        cat.forums.forEach(function (f) {
+            var lbl = document.createElement('label');
+            lbl.className = 'search-forum-item';
+            lbl.innerHTML = '<input type="checkbox" name="forums" value="' + F.esc(f.id) + '" /> <span></span>';
+            lbl.querySelector('span').textContent = f.name;
+            forumListEl.appendChild(lbl);
+        });
+    });
+
+    function wildcardRegex(pattern, exact) {
+        var escaped = String(pattern || '').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+        return new RegExp(exact ? ('^' + escaped + '$') : escaped, 'i');
+    }
+
+    // Supports space-separated terms with AND / OR / NOT and * wildcards
+    function matchesKeywords(text, query) {
+        var raw = String(query || '').trim();
+        if (!raw) return true;
+        var tokens = raw.split(/\s+/);
+        var orGroups = [[]];
+        var negateNext = false;
+
+        tokens.forEach(function (tok) {
+            if (tok === 'OR') {
+                if (orGroups[orGroups.length - 1].length) orGroups.push([]);
+                negateNext = false;
+            } else if (tok === 'AND') {
+                negateNext = false;
+            } else if (tok === 'NOT') {
+                negateNext = true;
+            } else {
+                orGroups[orGroups.length - 1].push({ term: tok, negate: negateNext });
+                negateNext = false;
+            }
+        });
+
+        return orGroups.some(function (group) {
+            if (!group.length) return false;
+            return group.every(function (cond) {
+                var hit = wildcardRegex(cond.term, false).test(text);
+                return cond.negate ? !hit : hit;
+            });
+        });
+    }
+
+    function runSearch(filterMode) {
+        var keywords = kwInput.value.trim();
+        var authorQuery = authorInput.value.trim();
+        var checkedForums = Array.prototype.map.call(
+            forumListEl.querySelectorAll('input[name="forums"]:checked'),
+            function (cb) { return cb.value; }
+        );
+        var searchIn = searchInEl.value;
+        var sortBy = sortByEl.value;
+        var sortDir = sortDirEl.value;
+        var showAs = showAsEl.value;
+
+        if (!filterMode && !keywords && !authorQuery && !checkedForums.length) {
+            resultsBlock.style.display = '';
+            resultsHeading.textContent = 'Search results';
+            resultsEl.innerHTML = '<p>Please enter a keyword, author, or select at least one forum to search.</p>';
+            return;
+        }
+
+        resultsBlock.style.display='';resultsEl.textContent='Searching shared community posts…';
+        C.topics().then(function(data){
+        var topics=data.topics||[];
+
+        var authorRe = authorQuery ? wildcardRegex(authorQuery, authorQuery.indexOf('*') !== -1) : null;
+        var matchedPosts = [];
+        var matchedTopics = [];
+
+        topics.forEach(function (t) {
+            if (checkedForums.length && checkedForums.indexOf(t.forum) === -1) return;
+            if (filterMode === 'unanswered' && t.posts.length > 1) return;
+            var forum = F.forumById(t.forum);
+            var forumName = forum ? forum.name : t.forum;
+            var titleText = F.censorText(t.title || '');
+
+            var topicHits = [];
+            t.posts.forEach(function (p, idx) {
+                var bodyText = F.censorText(p.body || '');
+                if (authorRe && !authorRe.test(p.author || '')) return;
+
+                var hay = searchIn === 'subject' ? titleText :
+                    (searchIn === 'message' ? bodyText : (titleText + '\n' + bodyText));
+                if (!matchesKeywords(hay, keywords)) return;
+
+                var entry = {
+                    tid: t.id,
+                    postIdx: idx,
+                    title: titleText,
+                    forumId: t.forum,
+                    forumName: forumName,
+                    author: p.author || 'anonymous',
+                    date: p.date || t.date,
+                    body: bodyText
+                };
+                topicHits.push(entry);
+                matchedPosts.push(entry);
+            });
+
+            if (topicHits.length) {
+                var latest = t.posts[t.posts.length - 1] || {};
+                matchedTopics.push({
+                    tid: t.id,
+                    title: titleText,
+                    forumId: t.forum,
+                    forumName: forumName,
+                    author: t.author || 'anonymous',
+                    replies: Math.max(0, t.posts.length - 1),
+                    lastAuthor: latest.author || t.author || 'anonymous',
+                    date: latest.date || t.date
+                });
+            }
+        });
+
+        function compare(a, b) {
+            var res = 0;
+            if (sortBy === 'author') res = String(a.author).localeCompare(String(b.author));
+            else if (sortBy === 'subject') res = String(a.title).localeCompare(String(b.title));
+            else if (sortBy === 'forum') res = String(a.forumName).localeCompare(String(b.forumName));
+            else res = new Date(a.date).getTime() - new Date(b.date).getTime();
+            return sortDir === 'asc' ? res : -res;
+        }
+
+        resultsBlock.style.display = '';
+
+        if (showAs === 'posts') {
+            matchedPosts.sort(compare);
+            resultsHeading.textContent = 'Search results (' + matchedPosts.length + ' post' + (matchedPosts.length === 1 ? '' : 's') + ')';
+            if (!matchedPosts.length) {
+                resultsEl.innerHTML = '<p>No matching posts were found.</p>';
+                return;
+            }
+            var postHtml = '';
+            matchedPosts.forEach(function (p) {
+                postHtml += '<div class="search-result-card">'
+                    + '<div><a href="viewtopic.html?tid=' + encodeURIComponent(p.tid) + '"><strong>' + F.esc(p.title) + '</strong></a> '
+                    + '<span style="color:#8b93a7;">in <a href="viewforum.html?fid=' + encodeURIComponent(p.forumId) + '">' + F.esc(p.forumName) + '</a></span></div>'
+                    + '<div style="font-size:10.5px;color:#8b93a7;margin:3px 0;">by <a href="profile.html?user=' + encodeURIComponent(p.author) + '">' + F.esc(p.author) + '</a> • ' + F.esc(F.fmtDate(p.date)) + '</div>'
+                    + '<div style="font-size:11.5px;color:#e6ecf5;">' + F.esc(p.body.slice(0, 220)) + (p.body.length > 220 ? '...' : '') + '</div>'
+                    + '</div>';
+            });
+            resultsEl.innerHTML = postHtml;
+        } else {
+            matchedTopics.sort(compare);
+            resultsHeading.textContent = 'Search results (' + matchedTopics.length + ' topic' + (matchedTopics.length === 1 ? '' : 's') + ')';
+            if (!matchedTopics.length) {
+                resultsEl.innerHTML = '<p>No matching topics were found.</p>';
+                return;
+            }
+            var tbl = '<table class="admin-table"><tr><th>Topic</th><th>Forum</th><th>Replies</th><th>Last post</th></tr>';
+            matchedTopics.forEach(function (t) {
+                tbl += '<tr>'
+                    + '<td><a href="viewtopic.html?tid=' + encodeURIComponent(t.tid) + '"><strong>' + F.esc(t.title) + '</strong></a><br><span style="font-size:10px;color:#8b93a7;">by <a href="profile.html?user=' + encodeURIComponent(t.author) + '">' + F.esc(t.author) + '</a></span></td>'
+                    + '<td><a href="viewforum.html?fid=' + encodeURIComponent(t.forumId) + '">' + F.esc(t.forumName) + '</a></td>'
+                    + '<td>' + t.replies + '</td>'
+                    + '<td><a href="profile.html?user=' + encodeURIComponent(t.lastAuthor) + '">' + F.esc(t.lastAuthor) + '</a><br><span style="font-size:10px;color:#8b93a7;">' + F.esc(F.fmtDate(t.date)) + '</span></td>'
+                    + '</tr>';
+            });
+            tbl += '</table>';
+            resultsEl.innerHTML = tbl;
+        }
+        }).catch(function(err){resultsBlock.style.display='';resultsEl.textContent=err.message;});
+    }
+
+    document.getElementById('search-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        runSearch();
+    });
+
+    var params = new URLSearchParams(location.search);
+    var qParam = params.get('q') || params.get('keywords');
+    var aParam = params.get('author');
+    var filterParam = params.get('filter');
+    var showAsParam = params.get('show_as');
+    if (showAsParam && (showAsParam === 'topics' || showAsParam === 'posts')) showAsEl.value = showAsParam;
+    if (qParam || aParam || filterParam) {
+        if (qParam) kwInput.value = qParam;
+        if (aParam) authorInput.value = aParam;
+        runSearch(filterParam);
+    }
+})();
+</script>
+</body>
+</html>

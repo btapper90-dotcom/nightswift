@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Profile / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>
+		.gid1 {color: #B4E61E; font-weight: bold}
+		.gid2 {color: #FECC01; font-weight: bold}
+		.gid5 {color: #FF0000; font-weight: bold}
+		.public-profile-wrap { display: flex; gap: 18px; align-items: flex-start; padding: 8px 4px; flex-wrap: wrap; }
+		.public-profile-avatar { width: 96px; height: 96px; border-radius: 8px; object-fit: cover; border: 1px solid #4c3a86; box-shadow: 0 0 12px rgba(139, 92, 246, 0.25); }
+		.public-profile-details { flex: 1; min-width: 220px; }
+		.public-profile-details h3 { margin: 0 0 8px 0; font-size: 16px; color: #e6ecf5; }
+		.public-profile-dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 0; }
+		.public-profile-dl dt { color: #a78bfa; font-weight: bold; }
+		.public-profile-dl dd { margin: 0; color: #e6ecf5; }
+		.public-profile-actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+		.prof-tab-panel { display: none; }
+		.prof-tab-panel.active { display: block; }
+		.prof-inline-links { margin: 6px 0; }
+		.prof-inline-links a { color: #67e8f9; }
+		.prof-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+		.prof-table th, .prof-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #4c3a86; }
+		.prof-table th { background: rgba(139,92,246,0.18); color: #c4b5fd; border-bottom: 2px solid #8b5cf6; }
+	</style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+    if (!localStorage.getItem('authed')) location.replace('login.html');
+</script>
+
+<div id="punprofile" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile" class="isactive"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div class="main-layout">
+	<aside class="sidebar" id="profile-sidebar">
+		<div class="sidebar-section">
+			<div class="sidebar-header">Profile menu</div>
+			<div class="sidebar-content" id="profile-menu-links">
+				<a href="#essentials" data-tab="essentials" class="active">Essentials</a>
+				<a href="#authentication" data-tab="authentication">Authentication</a>
+				<a href="#premium" data-tab="premium">Premium</a>
+				<a href="#personal" data-tab="personal">Personal</a>
+				<a href="#personality" data-tab="personality">Personality</a>
+				<a href="#display" data-tab="display">Display</a>
+				<a href="#privacy" data-tab="privacy">Privacy</a>
+				<a href="#administration" data-tab="administration" id="profile-tab-admin" class="nav-admin" style="display:none">Administration</a>
+			</div>
+		</div>
+	</aside>
+
+	<div class="main-content">
+		<!-- Public Profile View (when viewing another user) -->
+		<div class="block" id="public-profile-block" style="display:none">
+			<h2><span id="public-profile-heading">User profile</span></h2>
+			<div class="box">
+				<div class="inbox">
+					<div class="public-profile-wrap">
+						<img id="pub-avatar" class="public-profile-avatar" src="logo.svg" alt="Avatar" />
+						<div class="public-profile-details">
+							<h3 id="pub-username">—</h3>
+							<dl class="public-profile-dl">
+								<dt>Group</dt><dd id="pub-group">Members</dd>
+								<dt>Title</dt><dd id="pub-title">—</dd>
+								<dt>Real name</dt><dd id="pub-realname">—</dd>
+								<dt>Location</dt><dd id="pub-location">—</dd>
+								<dt>Website</dt><dd id="pub-website">—</dd>
+								<dt>Bio</dt><dd id="pub-bio">—</dd>
+								<dt>Posts</dt><dd id="pub-posts">0</dd>
+								<dt>Email</dt><dd id="pub-email">Hidden</dd>
+								<dt>Status</dt><dd id="pub-status">Offline</dd>
+							</dl>
+							<div class="public-profile-actions">
+								<a class="button" href="userlist.html">Back to user list</a>
+								<a class="button" id="pub-pm-link" href="pm.html">Send PM</a>
+								<button type="button" class="button" id="pub-manage-btn" style="display:none;">Manage user tabs</button>
+							</div>
+							<div id="pub-role-admin" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(139,92,246,0.3);">
+								<label for="pub-role-input" style="display:inline-block;margin-right:6px;"><strong>Assign role:</strong></label>
+								<input id="pub-role-input" list="pub-role-datalist" placeholder="Any role (e.g. owner, admin, VIP)" style="margin-right:6px;">
+								<datalist id="pub-role-datalist"></datalist>
+								<button type="button" class="button" id="pub-role-save">Save role</button>
+								<span id="pub-role-msg" class="profile-msg"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- 8-Tab Profile Workspace -->
+		<div id="profile-tabs-wrap">
+			<!-- 1. Essentials -->
+			<div id="tab-essentials" class="blockform prof-tab-panel active">
+				<h2><span class="prof-heading-user">user</span> - Essentials</h2>
+				<div class="box">
+					<form id="form-essentials">
+						<div class="inform">
+							<fieldset>
+								<legend>Enter your username and password</legend>
+								<div class="infldset">
+									<label for="ess-username">Username<br /><input type="text" id="ess-username" size="30" maxlength="25" /></label>
+									<p class="prof-inline-links"><a href="#change-password" id="toggle-pw-link">Change password</a></p>
+									<div id="change-pw-box" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(139,92,246,0.25);">
+										<label for="ess-pw1">New password<br /><input type="password" id="ess-pw1" size="25" minlength="6" autocomplete="new-password" /></label>
+										<label for="ess-pw2">Confirm password<br /><input type="password" id="ess-pw2" size="25" minlength="6" autocomplete="new-password" /></label>
+										<p><button type="button" class="button" id="save-pw-btn">Update password</button><span id="pw-msg" class="profile-msg"></span></p>
+									</div>
+								</div>
+							</fieldset>
+						</div>
+
+						<div class="inform">
+							<fieldset>
+								<legend>Enter a valid email address</legend>
+								<div class="infldset">
+									<label for="ess-email">Email<br /><input type="email" id="ess-email" size="40" maxlength="80" /></label>
+									<p class="prof-inline-links"><a href="#" id="ess-send-email">Send email</a></p>
+								</div>
+							</fieldset>
+						</div>
+
+						<div class="inform">
+							<fieldset>
+								<legend>Set your localisation options</legend>
+								<div class="infldset">
+									<p>For the forum to display times correctly you must select your local time zone. If Daylight Savings Time is in effect you should also check the option provided which will advance times by 1 hour.</p>
+									<label for="ess-tz">Time zone<br />
+										<select id="ess-tz">
+											<option value="-12">(UTC-12:00) International Date Line West</option>
+											<option value="-11">(UTC-11:00) Niue, Samoa</option>
+											<option value="-10">(UTC-10:00) Hawaii-Aleutian, Cook Island</option>
+											<option value="-9.5">(UTC-09:30) Marquesas Islands</option>
+											<option value="-9">(UTC-09:00) Alaska, Gambier Island</option>
+											<option value="-8">(UTC-08:00) Pacific</option>
+											<option value="-7">(UTC-07:00) Mountain</option>
+											<option value="-6">(UTC-06:00) Central</option>
+											<option value="-5">(UTC-05:00) Eastern</option>
+											<option value="-4">(UTC-04:00) Atlantic</option>
+											<option value="-3.5">(UTC-03:30) Newfoundland</option>
+											<option value="-3">(UTC-03:00) Amazon, Central Greenland</option>
+											<option value="-2">(UTC-02:00) Mid-Atlantic</option>
+											<option value="-1">(UTC-01:00) Azores, Cape Verde, Eastern Greenland</option>
+											<option value="0">(UTC) Western European, Greenwich</option>
+											<option value="1">(UTC+01:00) Central European, West African</option>
+											<option value="2">(UTC+02:00) Eastern European, Central African</option>
+											<option value="3">(UTC+03:00) Eastern African</option>
+											<option value="4">(UTC+04:00) Moscow, Gulf, Samara</option>
+											<option value="5">(UTC+05:00) Pakistan</option>
+											<option value="5.5">(UTC+05:30) India, Sri Lanka</option>
+											<option value="6">(UTC+06:00) Bangladesh, Bhutan, Yekaterinburg</option>
+											<option value="7">(UTC+07:00) Indochina, Novosibirsk</option>
+											<option value="8">(UTC+08:00) Greater China, Australian Western</option>
+											<option value="9">(UTC+09:00) Japan, Korea, Irkutsk</option>
+											<option value="10">(UTC+10:00) Australian Eastern</option>
+											<option value="12">(UTC+12:00) New Zealand, Fiji</option>
+										</select>
+									</label>
+									<div class="rbox">
+										<label><input type="checkbox" id="ess-dst" />Daylight Savings Time is in effect (advance time by 1 hour).</label>
+									</div>
+									<label for="ess-timefmt">Time format<br />
+										<select id="ess-timefmt">
+											<option value="24h">HH:MM:SS (Default)</option>
+											<option value="12h">12-hour (AM/PM)</option>
+										</select>
+									</label>
+									<label for="ess-datefmt">Date format<br />
+										<select id="ess-datefmt">
+											<option value="mdy">MM-DD-YYYY (Default)</option>
+											<option value="ymd">YYYY-MM-DD</option>
+											<option value="dmy">DD-MM-YYYY</option>
+										</select>
+									</label>
+								</div>
+							</fieldset>
+						</div>
+
+						<div class="inform">
+							<fieldset>
+								<legend>User activity</legend>
+								<div class="infldset">
+									<p id="ess-registered">Registered: —</p>
+									<p id="ess-lastpost">Last post: Never</p>
+									<p id="ess-lastvisit">Last visit: Never</p>
+									<label for="ess-posts">Posts<br /><input type="number" id="ess-posts" min="0" readonly /></label>
+									<p class="prof-inline-links">
+										<a href="#" id="ess-show-topics">Show all topics</a> -
+										<a href="#" id="ess-show-posts">Show all posts</a> -
+										<a href="subscribe.html" id="ess-show-subs">Show all subscriptions</a>
+									</p>
+									<label for="ess-adminnote">Admin note<br /><input type="text" id="ess-adminnote" size="40" /></label>
+								</div>
+							</fieldset>
+						</div>
+						<p class="buttons"><input type="submit" class="button" value="Submit" /> <span class="admin-note">When you update your profile, you will be redirected back to this page.</span><span id="ess-msg" class="profile-msg"></span></p>
+					</form>
+				</div>
+			</div>
+
+			<!-- 2. Authentication -->
+			<div id="tab-authentication" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Authentication</h2>
+				<div class="box">
+					<form id="form-authentication">
+						<div class="inform">
+							<fieldset>
+								<legend>Two factor authentication</legend>
+								<div class="infldset">
+									<p>Status: <strong id="twofa-status-label">Inactive</strong></p>
+									<p><button type="button" class="button" id="twofa-toggle-btn">Enable 2FA</button></p>
+									<div id="twofa-setup-box" style="display:none;margin-top:8px;">
+										<label for="twofa-code">Six-digit code<br /><input type="password" id="twofa-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Set a 6-digit code"></label>
+										<div class="rbox"><label><input type="checkbox" id="twofa-enabled">Enable second step for sign-in</label></div>
+										<p class="buttons"><button type="button" class="button" id="twofa-save">Save 2FA setting</button><span id="twofa-status" class="profile-msg"></span></p>
+									</div>
+								</div>
+							</fieldset>
+						</div>
+						<div class="inform">
+							<fieldset>
+								<legend>Hardware ID</legend>
+								<div class="infldset">
+									<p>HWID: <code id="auth-hwid-display" style="color:#67e8f9;">—</code>
+										<button type="button" class="button" id="auth-hwid-request" style="margin-left:10px;">Request HWID change</button>
+									</p>
+									<p id="auth-hwid-status-row" style="display:none">Request status: <span id="auth-hwid-status"></span></p>
+								</div>
+							</fieldset>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<!-- 3. Premium -->
+			<div id="tab-premium" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Premium user options</h2>
+				<div class="box">
+					<div class="inform">
+						<fieldset>
+							<legend>Subscription status</legend>
+							<div class="infldset">
+								<p id="prem-plan-text">No active subscription.</p>
+								<p><a class="button" href="subscribe.html">Manage subscription</a></p>
+								<p><a class="button" id="prem-download-btn" href="download.html" style="display:none">Download loader</a></p>
+							</div>
+						</fieldset>
+					</div>
+				</div>
+			</div>
+
+			<!-- 4. Personal -->
+			<div id="tab-personal" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Personal</h2>
+				<div class="box">
+					<form id="form-personal">
+						<div class="inform">
+							<fieldset>
+								<legend>Enter your personal details</legend>
+								<div class="infldset">
+									<label for="pers-realname">Real name<br /><input type="text" id="pers-realname" size="35" maxlength="60" /></label>
+									<label for="fld_title">Title <em>(Leave blank to use forum default.)</em><br /><input type="text" id="fld_title" size="35" maxlength="60" /></label>
+									<label for="pers-location">Location<br /><input type="text" id="pers-location" size="35" maxlength="60" /></label>
+									<label for="pers-website">Website<br /><input type="text" id="pers-website" size="45" maxlength="120" placeholder="https://" /></label>
+								</div>
+							</fieldset>
+						</div>
+						<p class="buttons"><input type="submit" class="button" value="Submit" /> <span class="admin-note">When you update your profile, you will be redirected back to this page.</span><span id="pers-msg" class="profile-msg"></span></p>
+					</form>
+				</div>
+			</div>
+
+			<!-- 5. Personality -->
+			<div id="tab-personality" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Personality</h2>
+				<div class="box">
+					<form id="form-personality">
+						<div class="inform">
+							<fieldset>
+								<legend>Set your avatar display options</legend>
+								<div class="infldset">
+									<p>An avatar is a small image that will be displayed with all your posts. You can upload an avatar by clicking the link below.</p>
+									<p style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+										<img id="avatar-preview" src="logo.svg" alt="avatar" style="width:64px;height:64px;object-fit:cover;border:1px solid #4c3a86;border-radius:6px;">
+										<a href="#upload-avatar" id="upload-avatar-link">Upload avatar</a>
+										<input type="file" id="fld_pfp" accept="image/*" style="display:none;" />
+										<button type="button" class="button" id="remove-avatar-btn">Remove avatar</button>
+									</p>
+								</div>
+							</fieldset>
+						</div>
+
+						<div class="inform">
+							<fieldset>
+								<legend>Compose your signature</legend>
+								<div class="infldset">
+									<p>A signature is a small piece of text that is attached to your posts. In it, you can enter just about anything you like. In your signature you can use BBCode if it is allowed in this particular forum.</p>
+									<label for="pers-sig">Max length: 400 characters / Max lines: 4<br />
+										<textarea id="pers-sig" rows="4" cols="60" maxlength="400"></textarea>
+									</label>
+									<p id="sig-perms-bar" style="color:#67e8f9;"></p>
+										<p id="sig-preview-text" style="color:#cbd5e1;display:none;"></p>
+								</div>
+							</fieldset>
+						</div>
+
+						<div class="inform">
+							<fieldset>
+								<legend>Bio</legend>
+								<div class="infldset">
+									<textarea id="fld_bio" rows="4" cols="60" maxlength="500" placeholder="Tell people about yourself..."></textarea>
+								</div>
+							</fieldset>
+						</div>
+						<p class="buttons"><input type="submit" class="button" value="Submit" /> <span class="admin-note">When you update your profile, you will be redirected back to this page.</span><span id="personality-msg" class="profile-msg"></span></p>
+					</form>
+				</div>
+			</div>
+
+			<!-- 6. Display -->
+			<div id="tab-display" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Display</h2>
+				<div class="box">
+					<form id="form-display">
+						<div class="inform">
+							<fieldset>
+								<legend>Set your options for viewing posts</legend>
+								<div class="infldset">
+									<p>If you are on a slow connection, disabling these options, particularly showing images in posts and signatures, will make pages load faster.</p>
+									<div class="rbox"><label><input type="checkbox" id="disp-smilies" checked />Show smilies as graphic icons.</label></div>
+									<div class="rbox"><label><input type="checkbox" id="disp-sigs" checked />Show user signatures.</label></div>
+									<div class="rbox"><label><input type="checkbox" id="disp-avatars" checked />Show user avatars in posts.</label></div>
+									<div class="rbox"><label><input type="checkbox" id="disp-images" checked />Show images in posts.</label></div>
+								</div>
+							</fieldset>
+						</div>
+						<div class="inform">
+							<fieldset>
+								<legend>Enter your pagination options</legend>
+								<div class="infldset">
+									<label class="conl" for="disp-topics">Topics<br /><input type="number" id="disp-topics" min="1" max="100" size="6" /></label>
+									<label class="conl" for="disp-posts">Posts<br /><input type="number" id="disp-posts" min="1" max="100" size="6" /></label>
+									<p class="clearb">Enter the number of topics and posts you wish to view on each page. Leave blank to use forum default.</p>
+								</div>
+							</fieldset>
+						</div>
+						<p class="buttons"><input type="submit" class="button" value="Submit" /> <span class="admin-note">When you update your profile, you will be redirected back to this page.</span><span id="disp-msg" class="profile-msg"></span></p>
+					</form>
+				</div>
+			</div>
+
+			<!-- 7. Privacy -->
+			<div id="tab-privacy" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Privacy</h2>
+				<div class="box">
+					<form id="form-privacy">
+						<div class="inform">
+							<fieldset>
+								<legend>Set your privacy options</legend>
+								<div class="infldset">
+									<p>Select whether you want your email address to be viewable to other users or not and if you want other users to be able to send you email via the forum (form email) or not.</p>
+									<div class="rbox">
+										<label><input type="radio" name="priv_email" value="0" />Display your email address to other users.</label>
+										<label><input type="radio" name="priv_email" value="1" />Hide your email address but allow form email.</label>
+										<label><input type="radio" name="priv_email" value="2" />Hide your email address and disallow form email.</label>
+									</div>
+								</div>
+							</fieldset>
+						</div>
+						<div class="inform">
+							<fieldset>
+								<legend>Set your subscription options</legend>
+								<div class="infldset">
+									<div class="rbox"><label><input type="checkbox" id="priv-plain" />Include a plain text version of new posts in subscription notification emails.</label></div>
+									<div class="rbox"><label><input type="checkbox" id="priv-autosub" />Automatically subscribe to every topic you post in.</label></div>
+								</div>
+							</fieldset>
+						</div>
+						<p class="buttons"><input type="submit" class="button" value="Submit" /> <span class="admin-note">When you update your profile, you will be redirected back to this page.</span><span id="priv-msg" class="profile-msg"></span></p>
+					</form>
+				</div>
+			</div>
+
+			<!-- 8. Administration -->
+			<div id="tab-administration" class="blockform prof-tab-panel">
+				<h2><span class="prof-heading-user">user</span> - Administration</h2>
+				<div class="box">
+					<div class="inform">
+						<fieldset>
+							<legend>Invite codes</legend>
+							<div class="infldset"><p>Generate and manage shared invite codes in the Admin Invite Wave section.</p><p><a class="button" href="admin.html#invites">Open Invite Wave</a></p></div>
+						</fieldset>
+					</div>
+
+					<div class="inform">
+						<fieldset>
+							<legend>Computer components</legend>
+							<div class="infldset">
+								<p>HWID: <code id="hwid-display" style="color:#67e8f9;">—</code>
+									<button type="button" class="button" id="hwid-request" style="margin-left:10px;">Request HWID change</button>
+									<button type="button" class="button" id="adm-reset-hwid-btn" style="margin-left:6px;">Reset HWID</button>
+								</p>
+								<p id="hwid-status-row" style="display:none">Request status: <span id="hwid-status"></span></p>
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="inform">
+						<fieldset>
+							<legend>Role &amp; Subscription</legend>
+							<div class="infldset">
+								<p>
+									<label for="adm-role-input">Role<br /><input type="text" id="adm-role-input" list="adm-role-list" size="25" placeholder="owner, admin, or custom role" /></label>
+									<datalist id="adm-role-list"></datalist>
+									<button type="button" class="button" id="adm-role-save-btn">Save role</button><span id="adm-role-msg" class="profile-msg"></span>
+								</p>
+								<p style="margin-top:8px;">
+									<label for="adm-expire-time">Expire time<br /><input type="text" id="adm-expire-time" size="25" placeholder="2026-12-31 23:59:59" /></label>
+								</p>
+								<p style="margin-top:8px;">
+										<label for="adm-sub-remove-days">Remove subscription time (days)<br /><input type="number" id="adm-sub-remove-days" min="1" max="365" step="1" value="1" /></label>
+									<button type="button" class="button" id="adm-sub-remove-btn" style="margin-left:6px;">Remove time</button>
+								</p>
+								<p class="admin-note">Format: Y-m-d H:i:s</p>
+								<p id="adm-expire-tz" class="admin-note">Time zone: (UTC-05:00) Eastern</p>
+								<p>
+									<button type="button" class="button" id="adm-sub-save-btn">Submit</button>
+									<button type="button" class="button" id="adm-sub-revoke-btn" style="margin-left:6px;">Revoke subscription</button>
+									<a href="#" id="adm-send-email-link" style="margin-left:8px;">Send email</a>
+									<span id="adm-sub-msg" class="profile-msg"></span>
+								</p>
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="inform">
+						<fieldset>
+							<legend>Delete (administrators only) or ban user</legend>
+							<div class="infldset">
+								<p>
+									<button type="button" class="button" id="adm-delete-user-btn">Delete user</button>
+									<button type="button" class="button" id="adm-ban-user-btn" style="margin-left:6px;">Ban user</button>
+									<span id="adm-danger-msg" class="profile-msg"></span>
+								</p>
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="inform">
+						<fieldset>
+							<legend>Set moderator access</legend>
+							<div class="infldset">
+								<p>Choose which forums this user should be allowed to moderate. Note: This only applies to moderators. Administrators always have full permissions in all forums.</p>
+								<div id="adm-mod-forums"></div>
+								<p style="margin-top:8px;"><button type="button" class="button" id="adm-mod-save-btn">Update forums</button><span id="adm-mod-msg" class="profile-msg"></span></p>
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="inform" id="hwid-admin" style="display:none">
+						<fieldset>
+							<legend>HWID change requests</legend>
+							<div class="infldset" id="hwid-requests">
+								<p class="conl">No pending requests.</p>
+							</div>
+						</fieldset>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired</a> and <a href="#">Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/forum.js"></script>
+<script src="js/effects.js"></script>
+<script>
+(function () {
+    var F = window.Forum;
+    var currentUser = localStorage.getItem('currentUser') || '';
+    var params = new URLSearchParams(location.search);
+    var targetParam = params.get('user');
+
+    function readUsers() { return F.users(); }
+    function saveUsers(list) { localStorage.setItem('users', JSON.stringify(list)); }
+    function readProfiles() {
+        try { return JSON.parse(localStorage.getItem('profiles') || '{}'); } catch (e) { return {}; }
+    }
+    function saveProfiles(p) { localStorage.setItem('profiles', JSON.stringify(p)); }
+    function persistServerRole(username,role){var token=localStorage.getItem('authToken')||'';if(!token)return Promise.reject(new Error('Sign in to the server first.'));return fetch('/api/admin/users/'+encodeURIComponent(username)+'/role',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({role:role})}).then(function(r){return r.json().then(function(data){if(!r.ok)throw new Error(data.error||'Role update failed.');return data;});});}
+    function findAccount(uname) {
+        return readUsers().find(function (u) {
+            return u.username && u.username.toLowerCase() === String(uname || '').toLowerCase();
+        }) || null;
+    }
+
+    var viewerAccount = findAccount(currentUser);
+    var viewerRole = viewerAccount && viewerAccount.role ? viewerAccount.role.toLowerCase() : 'member';
+    var viewerIsAdmin = viewerRole === 'owner' || viewerRole === 'admin';
+
+    var viewingOther = !!(targetParam && targetParam.toLowerCase() !== currentUser.toLowerCase());
+    var managedUser = viewingOther ? (findAccount(targetParam) ? findAccount(targetParam).username : targetParam) : currentUser;
+
+    // Public profile view when ?user=<other>
+    if (viewingOther) {
+        document.getElementById('profile-sidebar').style.display = 'none';
+        document.getElementById('profile-tabs-wrap').style.display = 'none';
+        document.getElementById('public-profile-block').style.display = '';
+
+        var pubAcc = findAccount(targetParam);
+        var displayName = pubAcc ? pubAcc.username : targetParam;
+        var pubProf = F.profileOf(displayName);
+
+        document.title = displayName + ' — Profile / NightSwift.XYZ';
+        document.getElementById('public-profile-heading').textContent = displayName + "'s profile";
+        document.getElementById('pub-username').textContent = displayName;
+        if (pubProf.pfp) document.getElementById('pub-avatar').src = pubProf.pfp;
+
+        var group = F.formatRoleLabel(pubAcc && pubAcc.role);
+        if (pubAcc && pubAcc.plan) group += ' (Premium: ' + pubAcc.plan + ')';
+        document.getElementById('pub-group').textContent = group;
+        document.getElementById('pub-title').textContent = pubProf.title || '—';
+        document.getElementById('pub-realname').textContent = pubProf.realName || '—';
+        document.getElementById('pub-location').textContent = pubProf.location || '—';
+        document.getElementById('pub-website').textContent = pubProf.website || '—';
+        document.getElementById('pub-bio').textContent = pubProf.bio || 'No bio set.';
+
+        var postCount = 0;
+        F.all().forEach(function (t) {
+            t.posts.forEach(function (p) {
+                if (p.author && p.author.toLowerCase() === displayName.toLowerCase()) postCount++;
+            });
+        });
+        document.getElementById('pub-posts').textContent = postCount;
+
+        var emailText = 'Hidden';
+        if (pubAcc && pubAcc.email) {
+            if (pubAcc.emailSetting === '0') emailText = pubAcc.email;
+            else if (pubAcc.emailSetting === '1') emailText = 'Hidden (form email allowed)';
+        }
+        document.getElementById('pub-email').textContent = emailText;
+
+        var seen = localStorage.getItem('seen_' + displayName);
+        var isOnline = seen && (Date.now() - parseInt(seen, 10)) < 90000;
+        var statusEl = document.getElementById('pub-status');
+        statusEl.textContent = isOnline ? 'Online' : 'Offline';
+        statusEl.style.color = isOnline ? '#7CFC98' : '#8b93a7';
+        document.getElementById('pub-pm-link').href = 'pm.html?to=' + encodeURIComponent(displayName);
+
+        if (pubAcc && viewerIsAdmin) {
+            var roleBox = document.getElementById('pub-role-admin');
+            var roleInput = document.getElementById('pub-role-input');
+            var dl = document.getElementById('pub-role-datalist');
+            roleBox.style.display = '';
+            roleInput.value = pubAcc.role || 'member';
+            F.roleOptions().forEach(function (r) {
+                var opt = document.createElement('option');
+                opt.value = r;
+                dl.appendChild(opt);
+            });
+            document.getElementById('pub-role-save').addEventListener('click', async function () {
+                var nextRole = roleInput.value.trim();
+                if (!nextRole) return;
+                try{await persistServerRole(pubAcc.username,nextRole);}catch(error){document.getElementById('pub-role-msg').textContent=error.message;return;}
+                F.setUserRole(pubAcc.username,nextRole);
+                var updatedGroup=F.formatRoleLabel(nextRole);
+                if(pubAcc.plan)updatedGroup+=' (Premium: '+pubAcc.plan+')';
+                document.getElementById('pub-group').textContent=updatedGroup;
+                document.getElementById('pub-role-msg').textContent='Role updated!';
+            });
+
+            var manageBtn = document.getElementById('pub-manage-btn');
+            manageBtn.style.display = '';
+            manageBtn.addEventListener('click', function () {
+                document.getElementById('public-profile-block').style.display = 'none';
+                document.getElementById('profile-sidebar').style.display = '';
+                document.getElementById('profile-tabs-wrap').style.display = '';
+                initProfileTabs(pubAcc.username);
+            });
+        }
+        if (params.get('manage') !== '1' || !pubAcc || !viewerIsAdmin) return;
+        document.getElementById('public-profile-block').style.display = 'none';
+        document.getElementById('profile-sidebar').style.display = '';
+        document.getElementById('profile-tabs-wrap').style.display = '';
+    }
+
+    initProfileTabs(managedUser);
+
+    function initProfileTabs(targetUsername) {
+        var account = findAccount(targetUsername);
+        if (!account) return;
+        var uname = account.username;
+
+        Array.prototype.forEach.call(document.querySelectorAll('.prof-heading-user'), function (el) {
+            el.textContent = uname;
+        });
+
+        var adminTabLink = document.getElementById('profile-tab-admin');
+        if (viewerIsAdmin) adminTabLink.style.display = '';
+
+        function flashMsg(id, text, isErr) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text;
+            el.style.color = isErr ? '#ff6b6b' : '#7CFC98';
+            clearTimeout(el._t);
+            el._t = setTimeout(function () { el.textContent = ''; }, 3500);
+        }
+
+        // Tab switching
+        function activateTab(tabName) {
+            var valid = ['essentials', 'authentication', 'premium', 'personal', 'personality', 'display', 'privacy', 'administration'];
+            if (valid.indexOf(tabName) === -1) tabName = 'essentials';
+            if (tabName === 'administration' && !viewerIsAdmin) tabName = 'essentials';
+
+            Array.prototype.forEach.call(document.querySelectorAll('#profile-menu-links a'), function (a) {
+                a.classList.toggle('active', a.getAttribute('data-tab') === tabName);
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('.prof-tab-panel'), function (p) {
+                p.classList.toggle('active', p.id === 'tab-' + tabName);
+            });
+        }
+
+        Array.prototype.forEach.call(document.querySelectorAll('#profile-menu-links a'), function (a) {
+            a.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                var t = a.getAttribute('data-tab');
+                history.replaceState(null, '', '#' + t);
+                activateTab(t);
+            });
+        });
+
+        var initialTab = (location.hash || '').replace('#', '') || params.get('tab') || 'essentials';
+        activateTab(initialTab);
+
+        // Load profile data
+        var profiles = readProfiles();
+        var prof = profiles[uname] || {};
+
+        // 1. Essentials
+        document.getElementById('ess-username').value = uname;
+        document.getElementById('ess-email').value = account.email || '';
+        document.getElementById('ess-send-email').href = 'pm.html?to=' + encodeURIComponent(uname);
+        document.getElementById('ess-tz').value = account.timezone || '-5';
+        document.getElementById('ess-dst').checked = !!account.dst;
+        document.getElementById('ess-timefmt').value = prof.timeFormat || '24h';
+        document.getElementById('ess-datefmt').value = prof.dateFormat || 'mdy';
+        document.getElementById('ess-adminnote').value = account.adminNote || '';
+
+        var regDate = account.createdAt ? new Date(account.createdAt).toLocaleDateString() : '—';
+        document.getElementById('ess-registered').innerHTML = 'Registered: ' + F.esc(regDate) + ' (<code>' + F.esc(account.hwid || 'Unbound') + '</code>)';
+
+        var postCount = 0, lastPostTs = 0;
+        F.all().forEach(function (t) {
+            t.posts.forEach(function (p) {
+                if (p.author && p.author.toLowerCase() === uname.toLowerCase()) {
+                    postCount++;
+                    var ts = new Date(p.date).getTime();
+                    if (!isNaN(ts) && ts > lastPostTs) lastPostTs = ts;
+                }
+            });
+        });
+        document.getElementById('ess-posts').value = String(postCount);
+        document.getElementById('ess-lastpost').textContent = 'Last post: ' + (lastPostTs ? new Date(lastPostTs).toLocaleString() : 'Never');
+        var lastSeen = account.lastLogin || (localStorage.getItem('seen_' + uname) ? new Date(parseInt(localStorage.getItem('seen_' + uname), 10)).toISOString() : '');
+        document.getElementById('ess-lastvisit').textContent = 'Last visit: ' + (lastSeen ? new Date(lastSeen).toLocaleString() : 'Never');
+        document.getElementById('ess-show-topics').href = 'search.html?author=' + encodeURIComponent(uname) + '&show_as=topics';
+        document.getElementById('ess-show-posts').href = 'search.html?author=' + encodeURIComponent(uname) + '&show_as=posts';
+
+        document.getElementById('toggle-pw-link').addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var box = document.getElementById('change-pw-box');
+            box.style.display = box.style.display === 'none' ? '' : 'none';
+        });
+
+        document.getElementById('save-pw-btn').addEventListener('click', function () {
+            var p1 = document.getElementById('ess-pw1').value;
+            var p2 = document.getElementById('ess-pw2').value;
+            if (p1.length < 6) { flashMsg('pw-msg', 'Password must be at least 6 characters.', true); return; }
+            if (p1 !== p2) { flashMsg('pw-msg', 'Passwords do not match.', true); return; }
+            var list = readUsers();
+            list.forEach(function (u) {
+                if (u.username && u.username.toLowerCase() === uname.toLowerCase()) u.password = p1;
+            });
+            saveUsers(list);
+            document.getElementById('ess-pw1').value = '';
+            document.getElementById('ess-pw2').value = '';
+            flashMsg('pw-msg', 'Password updated.');
+        });
+
+        document.getElementById('form-essentials').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var newName = document.getElementById('ess-username').value.trim();
+            if (!/^[a-zA-Z0-9]{3,25}$/.test(newName)) {
+                flashMsg('ess-msg', 'Username must be 3-25 alphanumeric characters.', true);
+                return;
+            }
+            var list = readUsers();
+            if (newName.toLowerCase() !== uname.toLowerCase() && list.some(function (u) { return u.username && u.username.toLowerCase() === newName.toLowerCase(); })) {
+                flashMsg('ess-msg', 'That username is already taken.', true);
+                return;
+            }
+            list.forEach(function (u) {
+                if (u.username && u.username.toLowerCase() === uname.toLowerCase()) {
+                    u.username = newName;
+                    u.email = document.getElementById('ess-email').value.trim();
+                    u.timezone = document.getElementById('ess-tz').value;
+                    u.dst = document.getElementById('ess-dst').checked;
+                    u.adminNote = document.getElementById('ess-adminnote').value.trim();
+                }
+            });
+            saveUsers(list);
+
+            var latestP = readProfiles();
+            if (!latestP[uname]) latestP[uname] = {};
+            latestP[uname].timeFormat = document.getElementById('ess-timefmt').value;
+            latestP[uname].dateFormat = document.getElementById('ess-datefmt').value;
+            if (newName !== uname) {
+                latestP[newName] = latestP[uname];
+                delete latestP[uname];
+                if (uname.toLowerCase() === currentUser.toLowerCase()) {
+                    localStorage.setItem('currentUser', newName);
+                    currentUser = newName;
+                }
+                uname = newName;
+                Array.prototype.forEach.call(document.querySelectorAll('.prof-heading-user'), function (el) { el.textContent = uname; });
+            }
+            saveProfiles(latestP);
+            flashMsg('ess-msg', 'Essentials updated.');
+        });
+
+        // 2. Authentication (2FA)
+        var twofaLabel = document.getElementById('twofa-status-label');
+        var twofaToggle = document.getElementById('twofa-toggle-btn');
+        var twofaBox = document.getElementById('twofa-setup-box');
+        var twofaCode = document.getElementById('twofa-code');
+        var twofaEnabled = document.getElementById('twofa-enabled');
+
+        function refreshTwofaUi(acc) {
+            var on = !!(acc && acc.twoFactorEnabled);
+            twofaLabel.textContent = on ? 'Active' : 'Inactive';
+            twofaLabel.style.color = on ? '#7CFC98' : '#ff6b6b';
+            twofaToggle.textContent = on ? 'Manage / Disable 2FA' : 'Enable 2FA';
+            twofaEnabled.checked = on;
+            twofaCode.value = (acc && acc.twoFactorCode) || '';
+        }
+        refreshTwofaUi(account);
+
+        twofaToggle.addEventListener('click', function () {
+            twofaBox.style.display = twofaBox.style.display === 'none' ? '' : 'none';
+        });
+
+        document.getElementById('twofa-save').addEventListener('click', function () {
+            var val = twofaCode.value.trim();
+            if (twofaEnabled.checked && !/^\d{6}$/.test(val)) {
+                flashMsg('twofa-status', 'Enter a 6-digit code to enable 2FA.', true);
+                return;
+            }
+            var list = readUsers();
+            var updatedAcc = null;
+            list.forEach(function (u) {
+                if (u.username && u.username.toLowerCase() === uname.toLowerCase()) {
+                    u.twoFactorEnabled = twofaEnabled.checked;
+                    u.twoFactorCode = twofaEnabled.checked ? val : '';
+                    updatedAcc = u;
+                }
+            });
+            saveUsers(list);
+            refreshTwofaUi(updatedAcc);
+            flashMsg('twofa-status', twofaEnabled.checked ? '2FA enabled.' : '2FA disabled.');
+        });
+
+        // 3. Premium
+        function renderPremiumInvites() {
+            var subText = account.plan ? ('Active plan: ' + account.plan) : 'No active subscription.';
+            if (account.expireTime) subText += ' (Expires: ' + account.expireTime + ')';
+            document.getElementById('prem-plan-text').textContent = subText;
+            var download = document.getElementById('prem-download-btn');
+            var expires = account.expireTime ? new Date(account.expireTime).getTime() : 0;
+            if (uname.toLowerCase() === currentUser.toLowerCase() && account.plan && expires > Date.now()) {
+                download.style.display = '';
+                download.textContent = 'Download ' + (account.game || 'loader');
+            } else download.style.display = 'none';
+        }
+        renderPremiumInvites();
+
+        // 4. Personal
+        document.getElementById('pers-realname').value = prof.realName || '';
+        document.getElementById('fld_title').value = prof.title || '';
+        document.getElementById('pers-location').value = prof.location || '';
+        document.getElementById('pers-website').value = prof.website || '';
+
+        document.getElementById('form-personal').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var latest = readProfiles();
+            if (!latest[uname]) latest[uname] = {};
+            latest[uname].realName = document.getElementById('pers-realname').value.trim();
+            latest[uname].title = document.getElementById('fld_title').value.trim();
+            latest[uname].location = document.getElementById('pers-location').value.trim();
+            latest[uname].website = document.getElementById('pers-website').value.trim();
+            saveProfiles(latest);
+            flashMsg('pers-msg', 'Personal details saved.');
+        });
+
+        // 5. Personality (Avatar, Signature, Bio)
+        var preview = document.getElementById('avatar-preview');
+        var newPfp = prof.pfp || null;
+        if (newPfp) preview.src = newPfp;
+        document.getElementById('pers-sig').value = prof.signature || '';
+        document.getElementById('fld_bio').value = prof.bio || '';
+
+        document.getElementById('sig-perms-bar').style.display = 'none';
+        function renderSigPreview(sig) {
+            var el = document.getElementById('sig-preview-text');
+            if (sig && sig.trim()) { el.innerHTML = 'Stored signature: ' + F.formatPostHtml(sig); el.style.display = ''; }
+            else { el.textContent = ''; el.style.display = 'none'; }
+        }
+        renderSigPreview(prof.signature || '');
+
+        document.getElementById('upload-avatar-link').addEventListener('click', function (ev) {
+            ev.preventDefault();
+            document.getElementById('fld_pfp').click();
+        });
+        document.getElementById('fld_pfp').addEventListener('change', function (ev) {
+            var file = ev.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (r) {
+                newPfp = r.target.result;
+                preview.src = newPfp;
+            };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('remove-avatar-btn').addEventListener('click', function () {
+            newPfp = null;
+            preview.src = 'logo.svg';
+        });
+
+        document.getElementById('form-personality').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var sig = document.getElementById('pers-sig').value.slice(0, 400);
+            var lines = sig.split(/\r?\n/).slice(0, 4).join('\n');
+            var latest = readProfiles();
+            if (!latest[uname]) latest[uname] = {};
+            latest[uname].pfp = newPfp;
+            latest[uname].signature = lines;
+            latest[uname].bio = document.getElementById('fld_bio').value.trim();
+            saveProfiles(latest);
+            renderSigPreview(lines);
+            flashMsg('personality-msg', 'Personality saved.');
+        });
+
+        // 6. Display
+        var disp = prof.display || {};
+        document.getElementById('disp-smilies').checked = disp.showSmilies !== false;
+        document.getElementById('disp-sigs').checked = disp.showSignatures !== false;
+        document.getElementById('disp-avatars').checked = disp.showAvatars !== false;
+        document.getElementById('disp-images').checked = disp.showImages !== false;
+        document.getElementById('disp-topics').value = disp.topicsPerPage || '';
+        document.getElementById('disp-posts').value = disp.postsPerPage || '';
+
+        document.getElementById('form-display').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var latest = readProfiles();
+            if (!latest[uname]) latest[uname] = {};
+            latest[uname].display = {
+                showSmilies: document.getElementById('disp-smilies').checked,
+                showSignatures: document.getElementById('disp-sigs').checked,
+                showAvatars: document.getElementById('disp-avatars').checked,
+                showImages: document.getElementById('disp-images').checked,
+                topicsPerPage: document.getElementById('disp-topics').value.trim(),
+                postsPerPage: document.getElementById('disp-posts').value.trim()
+            };
+            saveProfiles(latest);
+            flashMsg('disp-msg', 'Display options saved.');
+        });
+
+        // 7. Privacy
+        var emailVal = account.emailSetting || '2';
+        var rad = document.querySelector('input[name="priv_email"][value="' + emailVal + '"]');
+        if (rad) rad.checked = true;
+        document.getElementById('priv-plain').checked = !!prof.subPlainText;
+        document.getElementById('priv-autosub').checked = !!prof.autoSubscribe;
+
+        document.getElementById('form-privacy').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var sel = document.querySelector('input[name="priv_email"]:checked');
+            var list = readUsers();
+            list.forEach(function (u) {
+                if (u.username && u.username.toLowerCase() === uname.toLowerCase()) {
+                    u.emailSetting = sel ? sel.value : '2';
+                }
+            });
+            saveUsers(list);
+            var latest = readProfiles();
+            if (!latest[uname]) latest[uname] = {};
+            latest[uname].subPlainText = document.getElementById('priv-plain').checked;
+            latest[uname].autoSubscribe = document.getElementById('priv-autosub').checked;
+            saveProfiles(latest);
+            flashMsg('priv-msg', 'Privacy options saved.');
+        });
+
+        // 8. Administration
+        if (viewerIsAdmin) {
+            // Role & Subscription
+            var admRoleInput = document.getElementById('adm-role-input');
+            var admRoleList = document.getElementById('adm-role-list');
+            admRoleInput.value = account.role || 'member';
+            admRoleList.innerHTML = '';
+            F.roleOptions().forEach(function (r) {
+                var opt = document.createElement('option');
+                opt.value = r;
+                admRoleList.appendChild(opt);
+            });
+            document.getElementById('adm-role-save-btn').addEventListener('click', async function () {
+                var nextRole = admRoleInput.value.trim();
+                if (!nextRole) return;
+                try{await persistServerRole(uname,nextRole);}catch(error){flashMsg('adm-role-msg',error.message,true);return;}
+                F.setUserRole(uname,nextRole);
+                flashMsg('adm-role-msg','Role set to '+nextRole);
+            });
+
+            document.getElementById('adm-expire-time').value = account.expireTime || '';
+            document.getElementById('adm-send-email-link').href = 'pm.html?to=' + encodeURIComponent(uname);
+            document.getElementById('adm-sub-save-btn').addEventListener('click', function () {
+                var exp = document.getElementById('adm-expire-time').value.trim();
+                var list = readUsers();
+                list.forEach(function (u) {
+                    if (u.username && u.username.toLowerCase() === uname.toLowerCase()) u.expireTime = exp;
+                });
+                saveUsers(list);
+                account.expireTime = exp;
+                flashMsg('adm-sub-msg', 'Subscription updated.');
+            });
+            document.getElementById('adm-sub-revoke-btn').addEventListener('click', async function () {
+                if (!account.plan) { flashMsg('adm-sub-msg', 'This account has no subscription.'); return; }
+                if (!window.confirm('Remove the subscription for ' + uname + '?')) return;
+                try {
+                    var token = localStorage.getItem('authToken') || '';
+                    var response = await fetch('/api/admin/users/' + encodeURIComponent(uname) + '/subscription', { method: 'DELETE', headers: { authorization: 'Bearer ' + token } });
+                    var data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Could not remove subscription.');
+                    account.plan = '';
+                    account.game = '';
+                    account.expireTime = '';
+                    account.expiresAt = '';
+                    if ((account.role || '').toLowerCase() === 'premium') account.role = 'member';
+                    var updatedUsers = readUsers();
+                    updatedUsers.forEach(function (u) {
+                        if (u.username && u.username.toLowerCase() === uname.toLowerCase()) {
+                            u.plan = ''; u.game = ''; u.expireTime = ''; u.expiresAt = '';
+                            if ((u.role || '').toLowerCase() === 'premium') u.role = 'member';
+                        }
+                    });
+                    saveUsers(updatedUsers);
+                    document.getElementById('adm-expire-time').value = '';
+                    renderPremiumInvites();
+                    flashMsg('adm-sub-msg', 'Subscription removed.');
+                } catch (error) { flashMsg('adm-sub-msg', error.message, true); }
+            });
+            document.getElementById('adm-sub-remove-btn').addEventListener('click', async function () {
+                var days = Number(document.getElementById('adm-sub-remove-days').value);
+                if (!Number.isInteger(days) || days < 1 || days > 365) { flashMsg('adm-sub-msg', 'Enter a whole number from 1 to 365 days.', true); return; }
+                if (!account.plan) { flashMsg('adm-sub-msg', 'This account has no subscription.'); return; }
+                if (!window.confirm('Remove ' + days + ' days from ' + uname + '\'s subscription?')) return;
+                try {
+                    var token = localStorage.getItem('authToken') || '';
+                    var response = await fetch('/api/admin/users/' + encodeURIComponent(uname) + '/subscription/time', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ days: days }) });
+                    var data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Could not remove subscription time.');
+                    if (data.subscriptionEnded) {
+                        account.plan = ''; account.game = ''; account.expireTime = ''; account.expiresAt = '';
+                        if ((account.role || '').toLowerCase() === 'premium') account.role = 'member';
+                        document.getElementById('adm-expire-time').value = '';
+                    } else {
+                        account.expireTime = data.expiresAt; account.expiresAt = data.expiresAt;
+                        document.getElementById('adm-expire-time').value = data.expiresAt;
+                    }
+                    var updatedUsers = readUsers();
+                    updatedUsers.forEach(function (u) {
+                        if (u.username && u.username.toLowerCase() === uname.toLowerCase()) {
+                            u.expireTime = account.expireTime || ''; u.expiresAt = account.expiresAt || '';
+                            if (data.subscriptionEnded) { u.plan = ''; u.game = ''; if ((u.role || '').toLowerCase() === 'premium') u.role = 'member'; }
+                        }
+                    });
+                    saveUsers(updatedUsers);
+                    renderPremiumInvites();
+                    flashMsg('adm-sub-msg', data.subscriptionEnded ? 'The subscription ended.' : 'Removed ' + data.deductedDays + ' days.');
+                } catch (error) { flashMsg('adm-sub-msg', error.message, true); }
+            });
+
+            // Delete or Ban user
+            document.getElementById('adm-delete-user-btn').addEventListener('click', function () {
+                if ((account.role || '').toLowerCase() === 'owner') { flashMsg('adm-user-msg', 'The owner account is protected.'); return; }
+                var next = readUsers().filter(function (u) {
+                    return !u.username || u.username.toLowerCase() !== uname.toLowerCase();
+                });
+                saveUsers(next);
+                var pAll = readProfiles();
+                delete pAll[uname];
+                saveProfiles(pAll);
+                if (uname.toLowerCase() === currentUser.toLowerCase()) {
+                    localStorage.removeItem('authed');
+                    localStorage.removeItem('currentUser');
+                    location.replace('login.html');
+                } else {
+                    location.replace('userlist.html');
+                }
+            });
+
+            document.getElementById('adm-ban-user-btn').addEventListener('click', function () {
+                var bans = F.getBans();
+                bans.push({
+                    id: Date.now(),
+                    username: uname,
+                    ip: account.ip || '',
+                    email: account.email || '',
+                    reason: 'Banned from user profile by ' + currentUser,
+                    expires: '',
+                    createdAt: new Date().toISOString()
+                });
+                F.saveBans(bans);
+                flashMsg('adm-danger-msg', uname + ' has been banned.');
+            });
+
+            // Moderator forum access
+            var modBox = document.getElementById('adm-mod-forums');
+            modBox.innerHTML = '';
+            var savedModForums = Array.isArray(account.modForums) ? account.modForums : [];
+            F.getStructure().forEach(function (cat) {
+                var catEl = document.createElement('div');
+                catEl.style.fontWeight = 'bold';
+                catEl.style.color = '#67e8f9';
+                catEl.style.marginTop = '6px';
+                catEl.textContent = cat.cat;
+                modBox.appendChild(catEl);
+                cat.forums.forEach(function (f) {
+                    var lbl = document.createElement('label');
+                    lbl.style.display = 'block';
+                    lbl.style.paddingLeft = '10px';
+                    lbl.innerHTML = '<input type="checkbox" class="adm-mod-cb" value="' + F.esc(f.id) + '" ' +
+                        (savedModForums.indexOf(f.id) !== -1 ? 'checked' : '') + ' /> ' + F.esc(f.name);
+                    modBox.appendChild(lbl);
+                });
+            });
+            document.getElementById('adm-mod-save-btn').addEventListener('click', function () {
+                var selected = Array.prototype.map.call(
+                    modBox.querySelectorAll('.adm-mod-cb:checked'),
+                    function (cb) { return cb.value; }
+                );
+                var list = readUsers();
+                list.forEach(function (u) {
+                    if (u.username && u.username.toLowerCase() === uname.toLowerCase()) u.modForums = selected;
+                });
+                saveUsers(list);
+                flashMsg('adm-mod-msg', 'Moderator forums updated.');
+            });
+
+            document.getElementById('adm-reset-hwid-btn').addEventListener('click', function () {
+                var latest = readProfiles();
+                if (!latest[uname]) latest[uname] = {};
+                latest[uname].hwid = '';
+                saveProfiles(latest);
+                var list = readUsers();
+                list.forEach(function (u) {
+                    if (u.username && u.username.toLowerCase() === uname.toLowerCase()) u.hwid = '';
+                });
+                saveUsers(list);
+                document.getElementById('hwid-display').textContent = 'Unbound';
+            });
+        } else {
+            document.getElementById('adm-reset-hwid-btn').style.display = 'none';
+        }
+
+        // HWID display & requests (works in Administration tab)
+        var requests = [];
+        try { requests = JSON.parse(localStorage.getItem('hwidRequests') || '[]'); } catch (e) {}
+        function genHwid() {
+            function seg() { return Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase().padStart(4, '0'); }
+            return seg() + '-' + seg() + '-' + seg() + '-' + seg();
+        }
+        var currentHwid = account.hwid || prof.hwid || '0';
+        document.getElementById('hwid-display').textContent = currentHwid;
+        document.getElementById('auth-hwid-display').textContent = currentHwid;
+
+        function myLatestReq() {
+            for (var i = requests.length - 1; i >= 0; i--) {
+                if (requests[i].user === uname) return requests[i];
+            }
+            return null;
+        }
+        function renderHwidStatus() {
+            var r = myLatestReq();
+            var pairs = [
+                { row: document.getElementById('hwid-status-row'), el: document.getElementById('hwid-status') },
+                { row: document.getElementById('auth-hwid-status-row'), el: document.getElementById('auth-hwid-status') }
+            ];
+            pairs.forEach(function (pair) {
+                if (!r) { pair.row.style.display = 'none'; return; }
+                pair.row.style.display = '';
+                pair.el.textContent = r.status === 'pending' ? 'Pending review' :
+                    (r.status === 'accepted' ? 'Accepted — new HWID issued' : 'Denied');
+                pair.el.style.color = r.status === 'pending' ? '#FECC01' : (r.status === 'accepted' ? '#7CFC98' : '#ff6b6b');
+            });
+        }
+        renderHwidStatus();
+
+        function submitHwidRequest() {
+            var pending = requests.some(function (r) { return r.user === uname && r.status === 'pending'; });
+            if (pending) { alert('You already have a pending HWID change request.'); return; }
+            requests.push({
+                user: uname,
+                oldHwid: currentHwid,
+                status: 'pending',
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('hwidRequests', JSON.stringify(requests));
+            renderHwidStatus();
+            if (viewerIsAdmin) renderHwidAdmin();
+        }
+        document.getElementById('hwid-request').addEventListener('click', submitHwidRequest);
+        document.getElementById('auth-hwid-request').addEventListener('click', submitHwidRequest);
+
+        function renderHwidAdmin() {
+            if (!viewerIsAdmin) return;
+            document.getElementById('hwid-admin').style.display = '';
+            var box = document.getElementById('hwid-requests');
+            box.innerHTML = '';
+            var visible = requests.slice().reverse();
+            if (!visible.length) {
+                box.innerHTML = '<p class="conl">No requests yet.</p>';
+                return;
+            }
+            visible.forEach(function (r) {
+                var div = document.createElement('div');
+                div.style.cssText = 'padding:8px 0;border-bottom:1px solid #16121f;';
+                var statusColor = r.status === 'pending' ? '#FECC01' : (r.status === 'accepted' ? '#7CFC98' : '#ff6b6b');
+                div.innerHTML = '<strong>' + F.esc(r.user) + '</strong> — <code>' + F.esc(r.oldHwid) + '</code> ' +
+                    '<span style="color:' + statusColor + '">[' + F.esc(r.status) + ']</span> ' +
+                    '<span style="color:#8b93a7;font-size:10px">' + F.esc(r.date) + '</span>';
+                if (r.status === 'pending') {
+                    var accept = document.createElement('button');
+                    accept.className = 'button'; accept.type = 'button';
+                    accept.textContent = 'Accept'; accept.style.marginLeft = '10px';
+                    accept.addEventListener('click', function () {
+                        var latest = readProfiles();
+                        if (!latest[r.user]) latest[r.user] = {};
+                        latest[r.user].hwid = genHwid();
+                        saveProfiles(latest);
+                        var allUsers = readUsers();
+                        allUsers.forEach(function (u) {
+                            if (u.username && u.username.toLowerCase() === String(r.user || '').toLowerCase()) u.hwid = '';
+                        });
+                        saveUsers(allUsers);
+                        r.status = 'accepted';
+                        localStorage.setItem('hwidRequests', JSON.stringify(requests));
+                        F.addNotification(r.user, 'Your HWID reset request was accepted.', 'profile.html');
+                        renderHwidAdmin(); renderHwidStatus();
+                    });
+                    var deny = document.createElement('button');
+                    deny.className = 'button'; deny.type = 'button';
+                    deny.textContent = 'Deny'; deny.style.marginLeft = '6px';
+                    deny.addEventListener('click', function () {
+                        r.status = 'denied';
+                        localStorage.setItem('hwidRequests', JSON.stringify(requests));
+                        F.addNotification(r.user, 'Your HWID reset request was denied.', 'profile.html');
+                        renderHwidAdmin(); renderHwidStatus();
+                    });
+                    div.appendChild(accept);
+                    div.appendChild(deny);
+                }
+                box.appendChild(div);
+            });
+        }
+        renderHwidAdmin();
+    }
+})();
+</script>
+</body>
+</html>

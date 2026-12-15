@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Forum / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>.gid1 {color: #B4E61E; font-weight: bold} .gid2 {color: #FECC01; font-weight: bold} .gid5 {color: #FF0000; font-weight: bold} .pun .inform textarea{width:100%;max-width:46em;background:#0a0d13;border:1px solid #333;color:#e6ecf5;font-family:Verdana,Helvetica,Arial,sans-serif;font-size:11px;padding:8px 10px;outline:none;resize:vertical}.pun .inform textarea:focus{border-color:#7c3aed;box-shadow:0 0 10px rgba(124,58,237,.4)}</style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+
+<div id="punviewforum" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+
+
+<div id="brdmain">
+<div class="block">
+	<h2><span id="forum-name">Forum</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<table class="forumindex">
+			<thead>
+			<tr>
+				<th class="main">Topic</th>
+				<th>Author</th>
+				<th>Replies</th>
+				<th>Last post</th>
+			</tr>
+			</thead>
+			<tbody id="topic-tbody"></tbody>
+			</table>
+			<p id="no-topics" style="display:none;padding:10px 0;">No topics yet.</p>
+		</div>
+	</div>
+</div>
+
+<div class="blockform" id="new-topic-wrap">
+	<h2><span>New topic</span></h2>
+	<div class="box">
+		<form id="new-topic" method="post" action="viewforum.html">
+		<div class="inform">
+			<input type="hidden" name="form_sent" value="1" />
+			<div class="rbox">
+				<label class="conl" for="fld_title">Title</label>
+				<input type="text" name="req_title" id="fld_title" size="50" maxlength="120" required="required" />
+				<div class="clearer"></div>
+			</div>
+			<div class="rbox">
+				<label class="conl" for="fld_body">Message</label>
+				<textarea name="req_body" id="fld_body" rows="6" cols="50" required="required"></textarea>
+				<div class="clearer"></div>
+			</div>
+			<p class="buttons"><input type="submit" class="button" name="post" value="Post topic" /><input type="reset" class="button" value="Reset" /></p>
+		</div>
+		</form>
+	</div>
+</div>
+
+<div class="block" id="login-to-post" style="display:none">
+	<h2><span>New topic</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<p>You must be <a href="login.html">logged in</a> to post a topic.</p>
+		</div>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired</a> and <a href="#">Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/forum.js"></script>
+<script src="js/community.js"></script>
+<script>
+(function () {
+    var F = window.Forum;
+    var C = window.Community;
+    var fid = new URLSearchParams(location.search).get('fid');
+    var forum = F.forumById(fid);
+
+    if (!forum) {
+        document.getElementById('forum-name').textContent = 'Not found';
+        document.getElementById('topic-tbody').innerHTML =
+            '<tr><td class="main" colspan="4">Forum does not exist. <a href="index.html">Back to index</a></td></tr>';
+        document.getElementById('new-topic-wrap').style.display = 'none';
+        return;
+    }
+    document.title = forum.name + ' / NightSwift.XYZ';
+    document.getElementById('forum-name').textContent = forum.name;
+
+    var tbody = document.getElementById('topic-tbody');
+    var authed = !!localStorage.getItem('authed');
+    document.getElementById('new-topic-wrap').style.display = authed ? '' : 'none';
+    document.getElementById('login-to-post').style.display = authed ? 'none' : '';
+
+    if (authed) {
+        document.getElementById('new-topic').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var title = document.getElementById('fld_title').value.trim();
+            var body = document.getElementById('fld_body').value.trim();
+            if (!title || !body) return;
+            var button = this.querySelector('[type=submit]'); button.disabled = true;
+            C.createTopic(fid, title, body).then(function (data) {
+                location.href = 'viewtopic.html?tid=' + data.topic.id;
+            }).catch(function (err) { alert(err.message); button.disabled = false; });
+        });
+    }
+    C.topics().then(function (data) {
+        var threads = (data.topics || []).filter(function (t) { return t.forum === fid; });
+        threads.forEach(function (t) {
+            var last = t.posts[t.posts.length - 1], tr = document.createElement('tr');
+            tr.innerHTML = '<td class="main"><h3><a href="viewtopic.html?tid=' + t.id + '"></a></h3></td>' +
+                '<td><a href="profile.html?user=' + encodeURIComponent(t.author) + '">' + F.esc(t.author) + '</a></td>' +
+                '<td>' + Math.max(0,t.posts.length - 1) + '</td>' +
+                '<td><a href="profile.html?user=' + encodeURIComponent(last.author) + '">' + F.esc(last.author) + '</a><br />' + F.fmtDate(last.date) + '</td>';
+            tr.querySelector('h3 a').textContent = F.censorText(t.title) + (t.moderationStatus==='pending'?' (Pending approval)':''); tbody.appendChild(tr);
+            tr.style.cursor='pointer'; tr.title='Open topic and comments';
+            tr.addEventListener('click',function(ev){if(ev.target.closest('a'))return;location.href='viewtopic.html?tid='+encodeURIComponent(t.id);});
+        });
+        if (!threads.length) document.getElementById('no-topics').style.display = '';
+    }).catch(function (err) {
+        tbody.innerHTML = '<tr><td colspan="4">' + F.esc(err.message) + '</td></tr>';
+    });
+})();
+</script>
+<script src="js/effects.js"></script>
+</body>
+</html>

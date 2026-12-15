@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Register / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>.gid1 {color: #B4E61E; font-weight: bold} .gid2 {color: #FECC01; font-weight: bold} .gid5 {color: #FF0000; font-weight: bold} </style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+    if (localStorage.getItem('authed')) location.replace('index.html');
+</script>
+
+<div id="punregister" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div id="register-error" class="block" style="display:none">
+	<h2><span>Error</span></h2>
+	<div class="box">
+		<div class="inbox">
+			<p class="warntext"></p>
+		</div>
+	</div>
+</div>
+<div class="blockform">
+	<h2><span>Register</span></h2>
+	<div class="box">
+		<form id="register" method="post" action="register.html">
+		<div class="inform">
+			<input type="hidden" name="form_sent" value="1" />
+			<fieldset>
+				<legend>Your username must be alphanumeric between 3 and 25 characters long</legend>
+				<div class="infldset">
+					<label for="fld_username"><strong>Username</strong><br /><input type="text" name="req_username" id="fld_username" size="25" minlength="3" maxlength="25" autocomplete="username" required="required" /></label>
+				</div>
+			</fieldset>
+		</div>
+		<div class="inform">
+			<fieldset>
+				<legend>Please enter and confirm your chosen password</legend>
+				<div class="infldset">
+					<label class="conl" for="fld_password1"><strong>Password</strong><br /><input type="password" name="req_password1" id="fld_password1" size="16" minlength="6" maxlength="25" autocomplete="new-password" required="required" /></label>
+					<label class="conl" for="fld_password2"><strong>Confirm password</strong><br /><input type="password" name="req_password2" id="fld_password2" size="16" minlength="6" maxlength="25" autocomplete="new-password" required="required" /></label>
+					<p class="clearb">Passwords must be at least 6 characters long. Passwords are case sensitive.</p>
+				</div>
+			</fieldset>
+		</div>
+		<div class="inform">
+			<fieldset>
+				<legend>Enter a valid email address</legend>
+				<div class="infldset">
+					<label for="fld_email1"><strong>Email</strong><br /><input type="email" name="req_email1" id="fld_email1" size="40" maxlength="80" autocomplete="email" required="required" /></label>
+				</div>
+			</fieldset>
+		</div>
+		<div class="inform">
+			<fieldset>
+				<legend>You must be invited to join this forum</legend>
+				<div class="infldset">
+					<label for="fld_invite"><strong>Invitation code</strong><br /><input type="text" name="req_invite" id="fld_invite" size="40" maxlength="16" inputmode="numeric" placeholder="16-digit invitation code" required="required" /></label>
+					<p>Need a code? <a href="invite-request.html">Request an invite from the owner/admin</a>.</p>
+				</div>
+			</fieldset>
+		</div>
+		<div class="inform">
+			<fieldset>
+				<legend>Set your localisation options</legend>
+				<div class="infldset">
+					<p>For the forum to display times correctly you must select your local time zone. If Daylight Savings Time is in effect you should also check the option provided which will advance times by 1 hour.</p>
+					<label for="fld_timezone">Time zone<br />
+					<select id="fld_timezone" name="timezone">
+						<option value="-12">(UTC-12:00) International Date Line West</option>
+						<option value="-11">(UTC-11:00) Niue, Samoa</option>
+						<option value="-10">(UTC-10:00) Hawaii-Aleutian, Cook Island</option>
+						<option value="-9.5">(UTC-09:30) Marquesas Islands</option>
+						<option value="-9">(UTC-09:00) Alaska, Gambier Island</option>
+						<option value="-8">(UTC-08:00) Pacific</option>
+						<option value="-7">(UTC-07:00) Mountain</option>
+						<option value="-6">(UTC-06:00) Central</option>
+						<option value="-5" selected="selected">(UTC-05:00) Eastern</option>
+						<option value="-4">(UTC-04:00) Atlantic</option>
+						<option value="-3.5">(UTC-03:30) Newfoundland</option>
+						<option value="-3">(UTC-03:00) Amazon, Central Greenland</option>
+						<option value="-2">(UTC-02:00) Mid-Atlantic</option>
+						<option value="-1">(UTC-01:00) Azores, Cape Verde, Eastern Greenland</option>
+						<option value="0">(UTC) Western European, Greenwich</option>
+						<option value="1">(UTC+01:00) Central European, West African</option>
+						<option value="2">(UTC+02:00) Eastern European, Central African</option>
+						<option value="3">(UTC+03:00) Eastern African</option>
+						<option value="3.5">(UTC+03:30) Iran</option>
+						<option value="4">(UTC+04:00) Moscow, Gulf, Samara</option>
+						<option value="4.5">(UTC+04:30) Afghanistan</option>
+						<option value="5">(UTC+05:00) Pakistan</option>
+						<option value="5.5">(UTC+05:30) India, Sri Lanka</option>
+						<option value="5.75">(UTC+05:45) Nepal</option>
+						<option value="6">(UTC+06:00) Bangladesh, Bhutan, Yekaterinburg</option>
+						<option value="6.5">(UTC+06:30) Cocos Islands, Myanmar</option>
+						<option value="7">(UTC+07:00) Indochina, Novosibirsk</option>
+						<option value="8">(UTC+08:00) Greater China, Australian Western, Krasnoyarsk</option>
+						<option value="8.75">(UTC+08:45) Southeastern Western Australia</option>
+						<option value="9">(UTC+09:00) Japan, Korea, Chita, Irkutsk</option>
+						<option value="9.5">(UTC+09:30) Australian Central</option>
+						<option value="10">(UTC+10:00) Australian Eastern</option>
+						<option value="10.5">(UTC+10:30) Lord Howe</option>
+						<option value="11">(UTC+11:00) Solomon Island, Vladivostok</option>
+						<option value="11.5">(UTC+11:30) Norfolk Island</option>
+						<option value="12">(UTC+12:00) New Zealand, Fiji, Magadan</option>
+						<option value="12.75">(UTC+12:45) Chatham Islands</option>
+						<option value="13">(UTC+13:00) Tonga, Phoenix Islands, Kamchatka</option>
+						<option value="14">(UTC+14:00) Line Islands</option>
+					</select></label>
+					<div class="rbox">
+						<label><input type="checkbox" name="dst" id="fld_dst" value="1" />Daylight Savings Time is in effect (advance time by 1 hour).</label>
+					</div>
+				</div>
+			</fieldset>
+		</div>
+		<div class="inform">
+			<fieldset>
+				<legend>Set your privacy options</legend>
+				<div class="infldset">
+					<p>Select whether you want your email address to be viewable to other users or not and if you want other users to be able to send you email via the forum (form email) or not.</p>
+					<div class="rbox">
+						<label><input type="radio" name="email_setting" value="0" />Display your email address to other users.</label>
+						<label><input type="radio" name="email_setting" value="1" />Hide your email address but allow form email.</label>
+						<label><input type="radio" name="email_setting" value="2" checked="checked" />Hide your email address and disallow form email.</label>
+					</div>
+				</div>
+			</fieldset>
+		</div>
+		<p class="buttons"><input type="submit" class="button" name="register" value="Register" /></p>
+		</form>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired and Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/local-auth.js"></script>
+<script src="js/effects.js"></script>
+<script>
+if(window.NightSwiftLocalAuth)window.NightSwiftLocalAuth.showLocalModeNote();
+document.getElementById('register').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    var errBox = document.getElementById('register-error');
+    var errText = errBox.querySelector('.warntext');
+    function fail(msg) {
+        errText.textContent = msg;
+        errBox.style.display = '';
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    errBox.style.display = 'none';
+
+    var username = document.getElementById('fld_username').value.trim();
+    var password = document.getElementById('fld_password1').value;
+    var password2 = document.getElementById('fld_password2').value;
+    var invite = document.getElementById('fld_invite').value.trim();
+    var email = document.getElementById('fld_email1').value.trim();
+    var timezone = document.getElementById('fld_timezone').value;
+    if (!/^[a-zA-Z0-9]{3,25}$/.test(username)) {
+        fail('Username must be alphanumeric between 3 and 25 characters long.');
+        return;
+    }
+    if (password.length < 6) {
+        fail('Passwords must be at least 6 characters long.');
+        return;
+    }
+    if (password !== password2) {
+        fail('Passwords do not match.');
+        return;
+    }
+    var localFileMode=window.NightSwiftLocalAuth&&window.NightSwiftLocalAuth.isFileMode;
+    if (!localFileMode&&(!email || !invite)) {
+        fail('Please fill in all required fields.');
+        return;
+    }
+
+    var opts = {};
+    try { opts = JSON.parse(localStorage.getItem('boardOptions') || '{}'); } catch (e) {}
+    if (opts && opts.allowRegistrations === 'No') {
+        fail('New registrations are currently disabled by an administrator.');
+        return;
+    }
+
+    var bans = [];
+    try { bans = JSON.parse(localStorage.getItem('bans') || '[]'); } catch (e) {}
+    var now = Date.now();
+    var activeBan = Array.isArray(bans) && bans.find(function (b) {
+        if (b.expires) { var exp = new Date(b.expires + 'T23:59:59').getTime(); if (!isNaN(exp) && exp < now) return false; }
+        return (b.username && b.username.toLowerCase() === username.toLowerCase()) || (b.email && b.email.toLowerCase() === email.toLowerCase());
+    });
+    if (activeBan) { fail('Registration blocked: ' + (activeBan.reason || 'Banned by administrator.')); return; }
+
+    if(localFileMode){
+        try{
+            var localAccount=await window.NightSwiftLocalAuth.register({username:username,password:password,email:email,timezone:timezone,dst:document.getElementById('fld_dst').checked});
+            localStorage.setItem('authToken','local-file-session');
+            localStorage.setItem('authed','1');
+            localStorage.setItem('currentUser',localAccount.username);
+            localStorage.setItem('autoLogin','1');
+            location.href='index.html';
+        }catch(localError){fail(localError.message||'Local registration failed.');}
+        return;
+    }
+
+    if (!/^\d{16}$/.test(invite)) {
+        fail('Invitation code must be 16 digits.');
+        return;
+    }
+
+    var users = []; try { users = JSON.parse(localStorage.getItem('users') || '[]'); } catch (e) {}
+    if (!Array.isArray(users)) users=[];
+    if (users.some(function (u) { return u.username && u.username.toLowerCase() === username.toLowerCase(); })) { fail('That username is already taken.'); return; }
+
+    var hwid = window.getDeviceHwid();
+    var inviteResult;
+    try {
+        var inviteResponse=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+            username:username,password:password,email:email,timezone:timezone,dst:document.getElementById('fld_dst').checked,inviteCode:invite,hwid:hwid
+        })});
+        inviteResult=await inviteResponse.json();
+        if(!inviteResponse.ok)throw new Error(inviteResult.error||'Invitation could not be redeemed.');
+    } catch (error) {
+        fail(error.message==='Failed to fetch'?'Invite server is unavailable. Please try again later.':error.message);
+        return;
+    }
+
+    var assignedRole = (inviteResult.account && inviteResult.account.role) || 'member';
+    users.push({ username:username, email:email, timezone:timezone, dst:document.getElementById('fld_dst').checked,
+        emailSetting:(document.querySelector('input[name="email_setting"]:checked')||{}).value||'2', hwid:hwid, role:assignedRole,
+        createdAt:(inviteResult.account&&inviteResult.account.createdAt)||new Date().toISOString() });
+    localStorage.setItem('users', JSON.stringify(users));
+    var profiles = JSON.parse(localStorage.getItem('profiles') || '{}');
+    if (!profiles[username]) profiles[username] = {};
+    profiles[username].hwid = hwid;
+    localStorage.setItem('profiles', JSON.stringify(profiles));
+    var hwidLogs = []; try { hwidLogs = JSON.parse(localStorage.getItem('hwidLogs') || '[]'); } catch (ex) {}
+    if (!Array.isArray(hwidLogs)) hwidLogs = [];
+    hwidLogs.push({username:username,hwid:hwid,role:assignedRole,date:new Date().toISOString()});
+    localStorage.setItem('hwidLogs', JSON.stringify(hwidLogs.slice(-200)));
+
+    location.href = 'login.html';
+});
+</script>
+</body>
+</html>

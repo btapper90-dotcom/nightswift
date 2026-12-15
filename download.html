@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="ROBOTS" content="NOINDEX, FOLLOW" />
+	<title>Download / NightSwift.XYZ</title>
+	<link href="https://fonts.googleapis.com/css?family=Raleway:900,400" rel="stylesheet" type="text/css" />
+	<link href="https://use.fontawesome.com/releases/v4.7.0/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" type="text/css" href="css/cobalt.css" />
+	<link rel="stylesheet" type="text/css" href="css/custom.css" />
+	<style>.gid1 {color: #B4E61E; font-weight: bold} .gid2 {color: #FECC01; font-weight: bold} .gid5 {color: #FF0000; font-weight: bold} #pundownload .main-layout{display:block}#pundownload .main-layout>.sidebar{display:none!important}#pundownload .main-layout>.main-content{display:block;width:100%;max-width:none;margin:0;flex:none}#pundownload #brdfooter{width:100%;box-sizing:border-box}</style>
+</head>
+
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+    if (!localStorage.getItem('authed')) location.replace('login.html');
+</script>
+
+<div id="pundownload" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px;"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox">
+			<p class="conl">You are not logged in.</p>
+			<p class="conr"><a href="register.html">Register</a> | <a href="login.html">Login</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="brdmain">
+<div class="main-layout">
+	<!-- Sidebar -->
+	<div class="sidebar">
+		
+	</div>
+
+	<!-- Main content -->
+	<div class="main-content">
+		<div class="block">
+			<h2><span>Loader</span></h2>
+			<div class="box">
+				<div class="inbox">
+					<p><strong>NightSwift Loader</strong> — your current plan: <strong id="plan-name"></strong></p>
+					<p id="sub-notice" style="display:none;color:#FECC01;">You need an active subscription to download the loader. <a href="subscribe.html">View plans</a></p>
+					<p id="loader-status">Checking your active subscription and available game package…</p>
+					<p>
+						<button type="button" class="button" id="dl-btn" style="display:none;">Download loader</button>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="block">
+			<h2><span>Changelog</span></h2>
+			<div class="box">
+				<div class="inbox">
+					<ul id="download-changelog">
+						<li><strong>v1.0.4</strong> — stability improvements, HWID reset support</li>
+						<li><strong>v1.0.3</strong> — initial public release</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+
+<div class="end-box"></div>
+</div>
+</div>
+
+<script>
+(function () {
+    var token=localStorage.getItem('authToken')||'',status=document.getElementById('loader-status'),button=document.getElementById('dl-btn');
+    var changelogList=document.getElementById('download-changelog');
+    fetch('/api/changelog').then(function(r){if(!r.ok)throw new Error('Changelog unavailable.');return r.json();}).then(function(data){var entries=Array.isArray(data.entries)?data.entries:[];if(!entries.length)return;changelogList.innerHTML='';entries.forEach(function(entry){var li=document.createElement('li'),version=document.createElement('strong');version.textContent=entry.version;li.appendChild(version);li.appendChild(document.createTextNode(' — '+entry.notes));changelogList.appendChild(li);});}).catch(function(){});
+    if(!token){location.replace('login.html');return;}
+    fetch('/api/me',{headers:{authorization:'Bearer '+token}}).then(function(r){return r.json().then(function(data){if(!r.ok)throw new Error(data.error||'Unable to check subscription.');return data.account;});}).then(function(account){
+        var active=!!account.plan&&!!account.expireTime&&new Date(account.expireTime).getTime()>Date.now();
+        document.getElementById('plan-name').textContent=active?account.plan+' — '+account.game:'none';
+        if(!active){document.getElementById('sub-notice').style.display='';status.textContent='No active subscription is attached to this account.';return;}
+        button.style.display='';status.textContent='Your '+account.game+' package is ready if it has been installed on the site server.';
+        button.addEventListener('click',async function(){button.disabled=true;status.textContent='Preparing secure download…';try{var game=account.game==='Minecraft'?'minecraft':'cs2',response=await fetch('/api/download/'+game,{headers:{authorization:'Bearer '+token}});if(!response.ok){var err=await response.json().catch(function(){return{};});throw new Error(err.error||'Download failed.');}var blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=game==='minecraft'?'NightSwift-Minecraft-Loader':'NightSwift-CS2-Loader';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent='Download started.';}catch(e){status.textContent=e.message;}finally{button.disabled=false;}});
+    }).catch(function(error){status.textContent=error.message==='Failed to fetch'?'Account server unavailable. Please try again later.':error.message;});
+})();
+</script>
+<script src="js/effects.js"></script>
+</body>
+</html>

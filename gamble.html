@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<meta name="robots" content="noindex,follow" />
+	<title>Gamble / NightSwift.XYZ</title>
+	<link rel="stylesheet" href="css/cobalt.css" />
+	<link rel="stylesheet" href="css/custom.css" />
+	<style>
+		.gamble-card{max-width:680px;padding:18px;border:1px solid #4c3a86;border-radius:7px;background:rgba(8,10,16,.9)}
+		.gamble-card label{display:block;margin:12px 0 5px;font-weight:bold}
+		.gamble-card select{min-width:150px}
+		.bet-panel{margin:14px 0;padding:14px;border:1px solid #7c3aed;border-radius:6px;background:rgba(24,16,42,.72)}
+		.bet-panel h3{margin:0 0 8px;color:#c4b5fd}
+		#gamble-odds{font-weight:bold;color:#67e8f9}
+		#gamble-result{min-height:1.4em;margin-top:14px;font-weight:bold}
+		.coin-stage{height:126px;display:flex;align-items:center;justify-content:center;perspective:800px;margin:14px 0}
+		.coin{width:94px;height:94px;position:relative;transform-style:preserve-3d;transition:transform 1.45s cubic-bezier(.18,.72,.22,1);filter:drop-shadow(0 5px 10px rgba(0,0,0,.55))}
+		.coin-side{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;border:5px ridge #f4c344;background:radial-gradient(circle at 35% 30%,#fff1a8,#d99a18 58%,#8e5b08);color:#281b00;font-weight:900;font-size:15px;text-shadow:0 1px rgba(255,255,255,.45);box-shadow:inset 0 0 0 3px rgba(255,248,196,.45)}
+		.coin-back{transform:rotateY(180deg)}
+		#gamble-days{max-width:160px}
+	</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<script>
+if (!localStorage.getItem('authed') || !localStorage.getItem('authToken')) location.replace('login.html');
+</script>
+<div id="pungamble" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+	<div id="brdheader" class="block">
+		<div class="box">
+			<div id="brdtitle" class="inbox"><h1><img src="logo.svg" alt="NightSwift.XYZ" style="height:40px;vertical-align:middle;margin-right:10px"><a href="index.html">NightSwift<span>.XYZ</span></a></h1></div>
+			<div id="brdmenu" class="inbox"><ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble" class="isactive"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul></div>
+			<div id="brdwelcome" class="inbox"><p class="conl" id="welcome-text">Checking account…</p><div class="clearer"></div></div>
+		</div>
+	</div>
+	<div id="brdmain">
+		<div class="block">
+			<h2><span>Subscription time gamble</span></h2>
+			<div class="box"><div class="inbox">
+				<div class="gamble-card">
+					<p id="gamble-balance">Loading…</p>
+					<p>Choose a wager and flip the coin. Tails wins; heads loses your wager. Win odds depend on your subscription. Lifetime plans cannot be wagered.</p>
+					<div class="coin-stage" aria-label="Coin flip result"><div class="coin" id="gamble-coin"><span class="coin-side coin-front">HEADS</span><span class="coin-side coin-back">TAILS</span></div></div>
+					<div class="bet-panel" id="bet-panel">
+						<h3>Bet</h3>
+						<p id="gamble-odds">Win chance: loading…</p>
+						<label for="gamble-days">Whole days to bet</label>
+						<input type="number" id="gamble-days" min="1" max="365" step="1" value="1" disabled />
+						<p><button type="button" class="button" id="gamble-play" disabled>Place bet</button></p>
+					</div>
+					<p id="gamble-result" role="status" aria-live="polite"></p>
+				</div>
+			</div></div>
+		</div>
+	</div>
+	<div id="brdfooter" class="block"><div class="box"><div class="inbox"><p class="conl">Powered by <a href="#">Retired and Swift</a></p><p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p><div class="clearer"></div></div></div></div>
+	<div class="end-box"></div>
+</div>
+</div>
+<script src="js/effects.js"></script>
+<script src="js/gamble.js"></script>
+</body>
+</html>

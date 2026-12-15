@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration / NightSwift.XYZ</title>
+<link rel="stylesheet" href="css/cobalt.css">
+<link rel="stylesheet" href="css/custom.css">
+<style>
+.admin-wrap{display:grid;grid-template-columns:200px 1fr;gap:20px}
+.admin-wrap .sidebar{width:auto}
+.admin-link{color:#ffd400!important;font-weight:bold}
+.admin-card{margin-bottom:16px}
+.admin-card h2{margin:0;padding:10px 14px;background:rgba(139,92,246,.22);font-size:15px}
+.admin-card .box{padding:14px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.admin-tile{display:block;padding:14px;border:1px solid #4c3a86;border-radius:5px;background:rgba(15,10,30,.75);color:#67e8f9;text-decoration:none}
+.admin-tile strong{display:block;color:#ffd400;margin-bottom:5px}
+.admin-table{width:100%;border-collapse:collapse}
+.admin-table th,.admin-table td{text-align:left;padding:8px;border-bottom:1px solid #4c3a86}
+.admin-table th{background:rgba(139,92,246,.18)}
+.admin-form{display:grid;grid-template-columns:180px minmax(180px,1fr);gap:9px;align-items:center}
+.admin-form input,.admin-form select,.admin-form textarea{max-width:100%;box-sizing:border-box}
+.admin-section{scroll-margin-top:12px}
+.admin-note{opacity:.85;font-size:12px}
+.admin-msg{margin-left:10px;color:#7CFC98;font-size:11.5px;font-weight:bold}
+@media(max-width:700px){.admin-wrap{grid-template-columns:1fr}.admin-form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script>
+var sessionName=localStorage.getItem('currentUser')||localStorage.getItem('user')||'';
+var accountList=[];try{accountList=JSON.parse(localStorage.getItem('users')||'[]')}catch(e){}
+var sessionAccount=accountList.find(function(u){return u.username&&u.username.toLowerCase()===sessionName.toLowerCase()});
+if(!localStorage.getItem('authed')||!sessionAccount||['owner','admin'].indexOf((sessionAccount.role||'').toLowerCase())===-1)location.replace('index.html');
+</script>
+<canvas id="stars-canvas"></canvas>
+<div id="punadmin" class="pun">
+<div class="top-box"></div>
+<div class="punwrap">
+<div id="brdheader" class="block">
+	<div class="box">
+		<div id="brdtitle" class="inbox">
+			<h1><img src="logo.svg" alt="" style="height:40px;vertical-align:middle;margin-right:10px"><a href="index.html">NightSwift<span>.XYZ</span></a></h1>
+		</div>
+		<div id="brdmenu" class="inbox">
+			<ul><li class="nav-notifications"><a href="#notifications" aria-label="Notifications" title="Notifications">&#128276;</a></li><li id="navindex"><a href="index.html">Index</a></li><li id="navuserlist"><a href="userlist.html">User list</a></li><li id="navsearch"><a href="search.html">Search</a></li><li id="navprofile"><a href="profile.html">Profile</a></li><li id="navpm"><a href="pm.html">PM</a></li><li id="navgamble"><a href="gamble.html">Gamble</a></li><li id="navsubscribe"><a class="nav-premium" href="subscribe.html">Premium</a></li><li id="navadmin"><a class="nav-admin" href="admin.html">Administration</a></li><li id="navregister"><a href="register.html">Register</a></li><li id="navlogin"><a href="login.html">Login</a></li><li id="navlogout"><a href="#" id="top-logout">Logout</a></li></ul>
+		</div>
+		<div id="brdwelcome" class="inbox"><p>NightSwift.XYZ</p></div>
+	</div>
+</div>
+
+<div id="brdmain" class="admin-wrap">
+<aside class="sidebar">
+	<div class="sidebar-section">
+		<div class="sidebar-header">Moderator menu</div>
+		<div class="sidebar-content">
+			<a href="#overview">Overview</a>
+			<a href="#users">Users</a>
+			<a href="#bans">Bans</a>
+			<a href="#access-list">Blacklist / whitelist</a>
+			<a href="#reports">Reports</a>
+			<a href="#community-approval">Community approval</a>
+			<a href="#invite-requests">Invite requests</a>
+			<a href="#requests">Requests</a>
+			<a class="admin-link" href="#invites">Invite Wave</a>
+			<a class="admin-link" href="#subscriptions">Grant subscription</a>
+		</div>
+	</div>
+	<div class="sidebar-section">
+		<div class="sidebar-header">Admin menu</div>
+		<div class="sidebar-content">
+			<a href="#options">Options</a>
+			<a href="#permissions">Permissions</a>
+			<a href="#categories">Categories</a>
+			<a href="#forums">Forums</a>
+			<a href="#groups">User groups</a>
+			<a href="#censoring">Censoring</a>
+			<a href="#maintenance">Maintenance</a>
+			<a href="#changelog">Changelog</a>
+		</div>
+	</div>
+	<div class="sidebar-section">
+		<div class="sidebar-header">Plugins menu</div>
+		<div class="sidebar-content">
+			<a href="#plugins">PMS New</a>
+			<a href="#plugins">reCAPTCHA</a>
+			<a href="#plugins">User management</a>
+		</div>
+	</div>
+</aside>
+
+<main class="main-content">
+<section id="overview" class="block admin-card">
+	<h2><span>Forum administration</span></h2>
+	<div class="box">
+		<p>Welcome to the NightSwift administration control panel. Use this panel to manage forum settings, invites, moderation, and members.</p>
+		<div class="admin-grid" id="admin-overview-stats"></div>
+	</div>
+</section>
+
+<section id="users" class="block admin-card admin-section">
+	<h2><span>User search</span></h2>
+	<div class="box">
+		<p>Search for users in the database. Wildcards (*) are accepted.</p>
+		<form class="admin-form" id="admin-user-search-form">
+			<label for="search-username">Username</label><input id="search-username">
+			<label for="search-email">Email address</label><input id="search-email">
+			<label for="search-title">Title</label><input id="search-title">
+			<label for="search-realname">Real name</label><input id="search-realname">
+			<label for="search-website">Website</label><input id="search-website">
+			<label for="search-location">Location</label><input id="search-location">
+			<label for="search-signature">Signature</label><input id="search-signature">
+			<label for="search-adminnote">Admin note</label><input id="search-adminnote">
+			<label for="search-posts-gt">Posts greater than</label><input id="search-posts-gt" type="number">
+			<label for="search-posts-lt">Posts less than</label><input id="search-posts-lt" type="number">
+			<label for="search-lastpost-after">Last post after</label><input id="search-lastpost-after" type="date">
+			<label for="search-lastvisit-before">Last visit before</label><input id="search-lastvisit-before" type="date">
+			<label for="search-registered-after">Registered after</label><input id="search-registered-after" type="date">
+			<label for="search-order">Order by</label>
+			<select id="search-order">
+				<option value="username">Username</option>
+				<option value="registered">Registration date</option>
+				<option value="posts">Post count</option>
+			</select>
+			<label for="user-group-select">User group</label>
+			<select id="user-group-select"><option>All groups</option></select>
+			<button class="button" type="submit" id="admin-user-search-btn">Submit search</button>
+			<button class="button" type="button" id="admin-user-reset-btn">Reset filters</button>
+		</form>
+		<div id="admin-user-results" style="margin-top:12px;"></div>
+		<hr>
+		<h3>IP / HWID search</h3>
+		<p>
+			<label>IP address or HWID <input id="search-ip" placeholder="e.g. 127.0.0.1 or ABCD-*"></label>
+			<button class="button" type="button" id="admin-ip-search-btn">Find IP / HWID</button>
+		</p>
+		<div id="admin-ip-results" style="margin-top:8px;"></div>
+	</div>
+</section>
+
+<section id="bans" class="block admin-card admin-section">
+	<h2><span>Bans</span></h2>
+	<div class="box">
+		<h3>New ban</h3>
+		<div class="admin-form">
+			<label for="ban-username">Username</label><input id="ban-username" placeholder="Optional">
+			<label for="ban-ip">IP address / ranges</label><input id="ban-ip" placeholder="Optional">
+			<label for="ban-email">Email</label><input id="ban-email" placeholder="Optional">
+			<label for="ban-reason">Reason</label><input id="ban-reason" placeholder="Reason for ban">
+			<label for="ban-expires">Expires after</label><input id="ban-expires" type="date">
+		</div>
+		<p><button class="button" type="button" id="ban-add-btn">Add ban</button><span id="ban-msg" class="admin-msg"></span></p>
+		<h3>Ban search</h3>
+		<div class="admin-form">
+			<label for="ban-search-username">Username</label><input id="ban-search-username">
+			<label for="ban-search-ip">IP address / ranges</label><input id="ban-search-ip">
+			<label for="ban-search-email">Email</label><input id="ban-search-email">
+			<label for="ban-search-message">Reason</label><input id="ban-search-message">
+		</div>
+		<p><button class="button" type="button" id="ban-search-btn">Submit search</button> <button class="button" type="button" id="ban-clear-btn">Show all</button></p>
+		<h3>Active bans</h3>
+		<table class="admin-table" id="admin-bans-table"><tr><th>Username</th><th>IP</th><th>Email</th><th>Reason</th><th>Expires</th><th>Action</th></tr></table>
+	</div>
+</section>
+
+<section id="reports" class="block admin-card admin-section">
+	<h2><span>Reports</span></h2>
+	<div class="box">
+		<h3>New reports</h3>
+		<div id="admin-new-reports"><p>There are no new reports.</p></div>
+		<h3>10 last read reports</h3>
+		<div id="admin-read-reports"><p>There are no read reports.</p></div>
+	</div>
+</section>
+
+<section id="community-approval" class="block admin-card admin-section">
+	<h2><span>Community post approval</span></h2>
+	<div class="box"><p>Member topics, comments, and edits stay private until an owner/admin approves them.</p>
+		<p><button class="button" type="button" id="refresh-community-queue">Refresh queue</button></p>
+		<div id="community-approval-queue">Loading pending community posts…</div>
+	</div>
+</section>
+
+<section id="invite-requests" class="block admin-card admin-section">
+	<h2><span>Public invite requests</span></h2>
+	<div class="box"><p>Approving creates a single-use member invite. Copy it and send it to the requester.</p>
+		<p><button class="button" type="button" id="refresh-invite-requests">Refresh requests</button> <span id="invite-request-msg" class="admin-msg" aria-live="polite"></span></p>
+		<div id="admin-invite-requests">Loading invite requests…</div>
+	</div>
+</section>
+
+<section id="access-list" class="block admin-card admin-section">
+	<h2><span>Blacklist and whitelist</span></h2>
+	<div class="box">
+		<p>These rules are stored on the server. A blacklist blocks an account from signing in. Enabling whitelist-only mode lets only listed accounts sign in or register; owner/admin accounts remain accessible.</p>
+		<label><input type="checkbox" id="whitelist-enabled"> Require an allow-list entry for regular accounts</label>
+		<p><button class="button" type="button" id="save-whitelist">Save setting</button><span id="access-list-msg" class="admin-msg"></span></p>
+		<div class="admin-form"><label for="access-username">Username</label><input id="access-username" maxlength="25"><label for="access-mode">Action</label><select id="access-mode"><option value="ban">Blacklist</option><option value="allow">Whitelist</option></select><label for="access-reason">Reason</label><input id="access-reason" maxlength="300"></div>
+		<p><button class="button" type="button" id="save-access-entry">Add / update</button> <button class="button" type="button" id="refresh-access-list">Refresh list</button></p>
+		<div id="access-list-table"></div>
+	</div>
+</section>
+
+<section id="requests" class="block admin-card admin-section">
+	<h2><span>Requests</span></h2>
+	<div class="box">
+		<h3>Hardware</h3>
+		<table class="admin-table" id="admin-hwid-table"><tr><th>User</th><th>Current HWID</th><th>Status</th><th>Date</th><th>Actions</th></tr></table>
+	</div>
+</section>
+
+<section id="invites" class="block admin-card admin-section">
+	<h2><span>Invite Wave</span></h2>
+	<div class="box">
+		<p>Generate single-use 16-digit codes. Invite records are stored on the site server so people can redeem them from other devices.</p>
+		<div class="admin-form">
+			<label for="invite-api-key">Server admin key</label>
+			<input type="password" id="invite-api-key" autocomplete="off" placeholder="Optional when signed in as admin/owner">
+		</div>
+		<p><button class="button" type="button" id="invite-connect-btn">Connect to invite storage</button><span id="invite-connect-msg" class="admin-msg"></span></p>
+		<div class="admin-form">
+			<label for="invite-gen-amount">Invite amount</label>
+			<input type="number" id="invite-gen-amount" min="1" max="20" value="1">
+		</div>
+		<p><button class="button" type="button" id="invite-gen-btn">Generate 1-time invites</button><span id="invite-msg" class="admin-msg"></span></p>
+		<label for="invite-role">Role for new accounts</label> <select id="invite-role"><option value="member">Member</option><option value="moderator">Moderator</option><option value="premium">Premium</option><option value="admin">Admin</option><option value="owner">Owner</option></select>
+		<h3>Server invite codes</h3>
+		<table class="admin-table" id="admin-invites-table"><tr><th>Code</th><th>Role</th><th>Status</th><th>Created by</th><th>Created</th><th>Action</th></tr></table>
+	</div>
+</section>
+
+<section id="subscriptions" class="block admin-card admin-section"><h2><span>Subscription requests and grants</span></h2><div class="box">
+	<p>Review payment in your payment provider, then grant the selected game and duration. The account is notified and sent to Downloads on its next login.</p>
+	<div class="admin-form"><label for="grant-user">Username</label><input id="grant-user" list="grant-user-list" autocomplete="off"><datalist id="grant-user-list"></datalist>
+	<label for="grant-game">Game</label><select id="grant-game"><option>Minecraft</option><option>Counter-Strike 2</option></select>
+	<label for="grant-plan">Duration</label><select id="grant-plan"><option value="1">1 day</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">365 days</option><option value="lifetime">Lifetime</option></select></div>
+	<p><button class="button" type="button" id="grant-sub-btn">Grant subscription</button><span id="grant-sub-msg" class="admin-msg"></span></p>
+	<h3>Pending access requests</h3><p><button class="button" type="button" id="refresh-sub-requests">Refresh requests</button></p>
+	<table class="admin-table" id="subscription-requests-table"><tr><th>Account</th><th>Game</th><th>Plan</th><th>Requested</th><th>Action</th></tr></table>
+	<h3 style="margin-top:18px;">Remove subscription time</h3>
+	<p>Select a subscribed account to remove some time or revoke its whole subscription. Lifetime plans can only be revoked.</p>
+	<div class="admin-form">
+		<label for="remove-sub-user">Subscribed account</label><select id="remove-sub-user"><option value="">Loading subscriptions…</option></select>
+		<label for="remove-sub-days">Days to remove</label><input type="number" id="remove-sub-days" min="1" max="365" step="1" value="1">
+	</div>
+	<p><button class="button" type="button" id="remove-sub-time-btn">Remove selected time</button> <button class="button" type="button" id="revoke-subscription-btn">Revoke whole subscription</button><span id="remove-sub-msg" class="admin-msg"></span></p>
+</div></section>
+
+<section id="changelog" class="block admin-card admin-section"><h2><span>Download page changelog</span></h2><div class="box">
+	<div class="admin-form">
+		<label for="changelog-version">Version</label><input id="changelog-version" maxlength="40" placeholder="v1.0.5">
+		<label for="changelog-notes">What changed</label><textarea id="changelog-notes" maxlength="500" rows="3" placeholder="Describe the update"></textarea>
+	</div>
+	<p><button class="button" type="button" id="changelog-add-btn">Add changelog entry</button><span id="changelog-msg" class="admin-msg"></span></p>
+	<table class="admin-table" id="admin-changelog-table"><tr><th>Version</th><th>Details</th><th>Added</th><th>Action</th></tr></table>
+</div></section>
+
+<section id="options" class="block admin-card admin-section">
+	<h2><span>Options</span></h2>
+	<div class="box">
+		<div class="admin-form">
+			<label for="opt-title">Board title</label><input id="opt-title" value="NightSwift.XYZ">
+			<label for="opt-desc">Board description</label><textarea id="opt-desc">Welcome to NightSwift.</textarea>
+			<label for="opt-baseurl">Base URL</label><input id="opt-baseurl">
+			<label for="opt-tz">Default time zone</label><select id="opt-tz"><option>Eastern</option><option>Central</option><option>Mountain</option><option>Pacific</option><option>UTC</option></select>
+			<label for="opt-style">Default style</label><select id="opt-style"><option>Cobalt</option></select>
+			<label for="opt-reg">Allow new registrations</label><select id="opt-reg"><option>Yes</option><option>No</option></select>
+			<label for="opt-ann-show">Display announcement</label><select id="opt-ann-show"><option>No</option><option>Yes</option></select>
+			<label for="opt-ann-msg">Announcement message</label><textarea id="opt-ann-msg"></textarea>
+			<label for="opt-maint">Maintenance mode</label><select id="opt-maint"><option>No</option><option>Yes</option></select>
+		</div>
+		<p><button class="button" type="button" id="opt-save-btn">Save changes</button><span id="opt-msg" class="admin-msg"></span></p>
+	</div>
+</section>
+
+<section id="permissions" class="block admin-card admin-section">
+	<h2><span>Permissions</span></h2>
+	<div class="box">
+		<table class="admin-table">
+			<tr><th>Setting</th><th>Yes</th><th>No</th></tr>
+			<tr><td>BBCode</td><td><input type="radio" name="bb" value="yes" checked></td><td><input type="radio" name="bb" value="no"></td></tr>
+			<tr><td>Image tag</td><td><input type="radio" name="img" value="yes" checked></td><td><input type="radio" name="img" value="no"></td></tr>
+			<tr><td>Require guest email</td><td><input type="radio" name="email" value="yes"></td><td><input type="radio" name="email" value="no" checked></td></tr>
+		</table>
+		<p><button class="button" type="button" id="perm-save-btn">Save changes</button><span id="perm-msg" class="admin-msg"></span></p>
+	</div>
+</section>
+
+<section id="categories" class="block admin-card admin-section">
+	<h2><span>Categories</span></h2>
+	<div class="box">
+		<p><label>Add a new category <input id="category-name" placeholder="Category name"></label> <button class="button" type="button" id="category-add-btn">Add new</button></p>
+		<table class="admin-table" id="category-list"><tr><th>Name</th><th>Position</th><th>Action</th></tr></table>
+	</div>
+</section>
+
+<section id="forums" class="block admin-card admin-section">
+	<h2><span>Forums</span></h2>
+	<div class="box">
+		<div class="admin-form">
+			<label for="forum-cat-select">Category</label><select id="forum-cat-select"></select>
+			<label for="forum-name">Forum name</label><input id="forum-name" placeholder="e.g. Updates">
+			<label for="forum-desc">Description</label><input id="forum-desc" placeholder="Short description">
+		</div>
+		<p><button class="button" type="button" id="forum-add-btn">Add forum</button></p>
+		<table class="admin-table" id="forum-list"><tr><th>Position</th><th>Category</th><th>Forum</th><th>Action</th></tr></table>
+	</div>
+</section>
+
+<section id="groups" class="block admin-card admin-section">
+	<h2><span>User groups</span></h2>
+	<div class="box">
+		<p>Create and manage user groups stored in this browser.</p>
+		<div class="admin-form">
+			<label for="group-name">Group name</label><input id="group-name" placeholder="e.g. Helpers">
+			<label for="base-group">Base group</label><select id="base-group"><option>Members</option><option>Moderators</option><option>Premium</option></select>
+			<label for="default-group">Default group</label><input type="checkbox" id="default-group">
+		</div>
+		<p><button class="button" type="button" id="group-add-btn">Add group</button></p>
+		<h3>Existing groups</h3>
+		<table class="admin-table" id="groups-table"><tr><th>Group</th><th>Base</th><th>Default</th><th>Action</th></tr></table>
+	</div>
+</section>
+
+<section id="censoring" class="block admin-card admin-section">
+	<h2><span>Censoring</span></h2>
+	<div class="box">
+		<p>
+			<label>Censored word <input id="censor-word" placeholder="Word"></label>
+			<label>Replacement <input id="censor-replacement" placeholder="***"></label>
+			<button class="button" type="button" id="censor-add-btn">Add</button>
+		</p>
+		<div id="censor-list-wrap"><p>No censor words in list.</p></div>
+	</div>
+</section>
+
+<section id="maintenance" class="block admin-card admin-section">
+	<h2><span>Maintenance</span></h2>
+	<div class="box">
+		<h3>Rebuild search index</h3>
+		<label>Posts per cycle <input id="maint-cycle" type="number" value="300" min="1"></label>
+		<p><button class="button" type="button" id="maint-rebuild-btn">Rebuild index</button><span id="maint-rebuild-msg" class="admin-msg"></span></p>
+		<h3>Prune old posts</h3>
+		<label>Days old <input id="maint-prune-days" type="number" min="0" placeholder="e.g. 30"></label>
+		<p><button class="button" type="button" id="maint-prune-btn">Prune</button><span id="maint-prune-msg" class="admin-msg"></span></p>
+	</div>
+</section>
+
+<section id="plugins" class="block admin-card admin-section">
+	<h2><span>Plugins</span></h2>
+	<div class="box">
+		<h3>PMS New</h3>
+		<label><input type="checkbox" id="plug-pms" checked> Enable private messages</label>
+		<h3>reCAPTCHA</h3>
+		<label><input type="checkbox" id="plug-recaptcha"> Enable reCAPTCHA</label>
+		<h3>User management</h3>
+		<label>Minimum days inactive <input type="number" id="plug-inactive-days" value="28" min="1"></label>
+		<p><button class="button" type="button" id="plug-save-btn">Save plugin settings</button><span id="plug-msg" class="admin-msg"></span></p>
+	</div>
+</section>
+</main>
+</div>
+
+<div id="brdfooter" class="block">
+	<div class="box">
+		<div class="inbox">
+			<p class="conl">Powered by <a href="#">Retired and Swift</a></p>
+			<p class="conr"><a href="tos.html">Terms</a> | <a href="privacy.html">Privacy policy</a></p>
+			<div class="clearer"></div>
+		</div>
+	</div>
+</div>
+<div class="end-box"></div>
+</div>
+</div>
+
+<script src="js/forum.js"></script>
+<script src="js/community.js"></script>
+<script src="js/effects.js"></script>
+<script>
+(function () {
+    var F = window.Forum;
+    function esc(s) { return F.esc(s); }
+    var rolePicker=document.getElementById('invite-role');
+    F.roleOptions().filter(function(role){return role.toLowerCase()!=='owner'&&role.toLowerCase()!=='admin'}).forEach(function(role){if(!Array.prototype.some.call(rolePicker.options,function(o){return o.value.toLowerCase()===role.toLowerCase()})){var o=document.createElement('option');o.value=role;o.textContent=role;rolePicker.appendChild(o);}});
+    var inviteAdminToken=localStorage.getItem('authToken')||'';
+    var serverInviteCount='—';
+    function inviteApi(path, options) {
+        options=options||{};
+        options.headers=Object.assign({'content-type':'application/json','authorization':'Bearer '+inviteAdminToken},options.headers||{});
+        return fetch(path,options).then(function(r){return r.json().catch(function(){return {};}).then(function(data){if(!r.ok)throw new Error(data.error||'Invite server request failed.');return data;});});
+    }
+    function flash(id, text, isErr) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = isErr ? '#ff6b6b' : '#7CFC98';
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.textContent = ''; }, 4000);
+    }
+    function matchWildcard(val, query) {
+        if (!query) return true;
+        var re = new RegExp(query.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*'), 'i');
+        return re.test(String(val || ''));
+    }
+
+    // ---- Overview Stats ----
+    function renderOverview() {
+        var users = F.users();
+        var hwidReqs = []; try { hwidReqs = JSON.parse(localStorage.getItem('hwidRequests') || '[]'); } catch (e) {}
+        var pendingHwid = hwidReqs.filter(function (r) { return r.status === 'pending'; }).length;
+        var unreadReports = F.getReports().filter(function (r) { return !r.read; }).length;
+        var bans = F.getBans().length;
+        var threads = F.all();
+        var posts = threads.reduce(function (n, t) { return n + t.posts.length; }, 0);
+
+        document.getElementById('admin-overview-stats').innerHTML =
+            '<a class="admin-tile" href="#users"><strong>Users (' + users.length + ')</strong>Search, roles, HWID &amp; IP</a>' +
+            '<a class="admin-tile" href="#invites"><strong>Invites (' + serverInviteCount + ')</strong>Server stored invite codes</a>' +
+            '<a class="admin-tile" href="#requests"><strong>HWID Requests (' + pendingHwid + ')</strong>Pending hardware resets</a>' +
+            '<a class="admin-tile" href="#bans"><strong>Active Bans (' + bans + ')</strong>Manage user &amp; email bans</a>' +
+            '<a class="admin-tile" href="#reports"><strong>Reports (' + unreadReports + ')</strong>Unread post reports</a>' +
+            '<a class="admin-tile" href="#maintenance"><strong>Forum Data</strong>' + threads.length + ' topics / ' + posts + ' posts</a>';
+    }
+
+    // ---- Categories & Forums ----
+    function renderCategoriesAndForums() {
+        var structure = F.getStructure();
+        var catTable = document.getElementById('category-list');
+        catTable.innerHTML = '<tr><th>Name</th><th>Position</th><th>Action</th></tr>';
+        var catSelect = document.getElementById('forum-cat-select');
+        catSelect.innerHTML = '';
+
+        structure.forEach(function (c, ci) {
+            var opt = document.createElement('option');
+            opt.value = String(ci);
+            opt.textContent = c.cat;
+            catSelect.appendChild(opt);
+
+            var row = catTable.insertRow(-1);
+            row.insertCell(0).textContent = c.cat;
+            row.insertCell(1).textContent = String(ci);
+            var act = row.insertCell(2);
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'button';
+            del.textContent = 'Delete';
+            del.onclick = function () {
+                F.deleteCategory(ci);
+                renderCategoriesAndForums();
+            };
+            act.appendChild(del);
+        });
+
+        var forumTable = document.getElementById('forum-list');
+        forumTable.innerHTML = '<tr><th>Position</th><th>Category</th><th>Forum</th><th>Action</th></tr>';
+        var pos = 0;
+        structure.forEach(function (c) {
+            c.forums.forEach(function (f) {
+                var row = forumTable.insertRow(-1);
+                row.insertCell(0).textContent = String(pos++);
+                row.insertCell(1).textContent = c.cat;
+                row.insertCell(2).innerHTML = '<strong>' + esc(f.name) + '</strong><br><span class="admin-note">' + esc(f.desc) + '</span>';
+                var act = row.insertCell(3);
+                var del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'button';
+                del.textContent = 'Delete';
+                del.onclick = function () {
+                    F.deleteForum(f.id);
+                    renderCategoriesAndForums();
+                };
+                act.appendChild(del);
+            });
+        });
+    }
+
+    document.getElementById('category-add-btn').addEventListener('click', function () {
+        var input = document.getElementById('category-name');
+        if (F.addCategory(input.value)) {
+            input.value = '';
+            renderCategoriesAndForums();
+        }
+    });
+
+    document.getElementById('forum-add-btn').addEventListener('click', function () {
+        var catIdx = parseInt(document.getElementById('forum-cat-select').value, 10) || 0;
+        var nameInput = document.getElementById('forum-name');
+        var descInput = document.getElementById('forum-desc');
+        if (F.addForum(catIdx, nameInput.value, descInput.value)) {
+            nameInput.value = '';
+            descInput.value = '';
+            renderCategoriesAndForums();
+        }
+    });
+
+    // ---- Groups ----
+    function readGroups() {
+        var raw = [];
+        try { raw = JSON.parse(localStorage.getItem('nsCustomGroups') || 'null'); } catch (e) {}
+        if (!Array.isArray(raw) || !raw.length) {
+            return [
+                { name: 'Members', base: 'Members', isDefault: true, builtin: true },
+                { name: 'Moderators', base: 'Moderators', isDefault: false, builtin: true },
+                { name: 'Administrators', base: 'Administrators', isDefault: false, builtin: true },
+                { name: 'Premium', base: 'Premium', isDefault: false, builtin: true }
+            ];
+        }
+        return raw.map(function (g, idx) {
+            if (typeof g === 'string') return { name: g, base: g, isDefault: idx === 0, builtin: idx < 4 };
+            return g;
+        });
+    }
+
+    function saveGroups(groups) {
+        localStorage.setItem('nsCustomGroups', JSON.stringify(groups));
+    }
+
+    function renderGroups() {
+        var groups = readGroups();
+        var table = document.getElementById('groups-table');
+        table.innerHTML = '<tr><th>Group</th><th>Base</th><th>Default</th><th>Action</th></tr>';
+        var select = document.getElementById('user-group-select');
+        var prevVal = select.value;
+        select.innerHTML = '<option value="">All groups</option><option value="owner">Owner</option>';
+
+        groups.forEach(function (g, i) {
+            var row = table.insertRow(-1);
+            row.insertCell(0).textContent = g.name;
+            row.insertCell(1).textContent = g.base || 'Members';
+            row.insertCell(2).textContent = g.isDefault ? 'Yes' : 'No';
+            var action = row.insertCell(3);
+            if (!g.builtin) {
+                var b = document.createElement('button');
+                b.textContent = 'Delete';
+                b.type = 'button';
+                b.className = 'button';
+                b.onclick = function () {
+                    var next = readGroups();
+                    next.splice(i, 1);
+                    saveGroups(next);
+                    renderGroups();
+                };
+                action.appendChild(b);
+            } else {
+                action.textContent = '—';
+            }
+            var opt = document.createElement('option');
+            opt.value = g.name.toLowerCase();
+            opt.textContent = g.name;
+            select.appendChild(opt);
+        });
+        if (prevVal) select.value = prevVal;
+    }
+
+    document.getElementById('group-add-btn').addEventListener('click', function () {
+        var input = document.getElementById('group-name');
+        var name = input.value.trim();
+        if (!name) return;
+        var base = document.getElementById('base-group').value;
+        var isDef = document.getElementById('default-group').checked;
+        var groups = readGroups();
+        if (groups.some(function (g) { return g.name.toLowerCase() === name.toLowerCase(); })) {
+            alert('That group already exists.');
+            return;
+        }
+        if (isDef) groups.forEach(function (g) { g.isDefault = false; });
+        groups.push({ name: name, base: base, isDefault: isDef, builtin: false });
+        saveGroups(groups);
+        input.value = '';
+        document.getElementById('default-group').checked = false;
+        renderGroups();
+        renderUserSearch();
+    });
+
+    // ---- Invites ----
+    function renderInvites() {
+        var table = document.getElementById('admin-invites-table');
+        table.innerHTML = '<tr><th>Code</th><th>Role</th><th>Status</th><th>Created by</th><th>Created</th><th>Action</th></tr>';
+        if(!inviteAdminToken){var locked=table.insertRow(-1);locked.insertCell(0).textContent='Connect with the server admin key to load invite codes.';locked.cells[0].colSpan=6;serverInviteCount='—';renderOverview();return;}
+        inviteApi('/api/invites').then(function(result){
+        var invites=Array.isArray(result.invites)?result.invites:[];
+        serverInviteCount=invites.filter(function(v){return !v.usedAt;}).length;
+        if (!invites.length) {
+            var empty = table.insertRow(-1);
+            var td = empty.insertCell(0);
+            td.colSpan = 6;
+            td.textContent = 'No invite codes have been generated.';
+            renderOverview();
+            return;
+        }
+        invites.forEach(function (invite) {
+            var code=invite.code;
+            var row = table.insertRow(-1);
+            var codeCell=row.insertCell(0),codeEl=document.createElement('code');codeEl.textContent=code;codeCell.appendChild(codeEl);
+            row.insertCell(1).textContent=invite.role||'member';
+            row.insertCell(2).textContent=invite.usedAt?'Used by '+(invite.usedBy||'account'):'Unused';
+            row.insertCell(3).textContent=invite.createdBy||'Admin';
+            row.insertCell(4).textContent=invite.createdAt?new Date(invite.createdAt).toLocaleString():'—';
+            var act = row.insertCell(5);
+            var copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'button';
+            copyBtn.textContent = 'Copy';
+            copyBtn.style.marginRight = '6px';
+            copyBtn.onclick = function () {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(function () {
+                        flash('invite-msg', 'Copied ' + code);
+                    }).catch(function(){flash('invite-msg','Copy blocked. Code: '+code,true);});
+                } else {
+                    flash('invite-msg', 'Code: ' + code);
+                }
+            };
+            act.appendChild(copyBtn);
+
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'button';
+            del.textContent = 'Revoke';
+            del.onclick = function () {
+                if(!window.confirm('Delete this invite code?'))return;
+                inviteApi('/api/invites/'+encodeURIComponent(code),{method:'DELETE'}).then(renderInvites).catch(function(e){flash('invite-msg',e.message,true);});
+            };
+            act.appendChild(del);
+        });
+        renderOverview();
+        }).catch(function(error){
+            serverInviteCount='—';renderOverview();
+            var row=table.insertRow(-1),cell=row.insertCell(0);cell.colSpan=6;cell.textContent=error.message;
+        });
+    }
+
+    document.getElementById('invite-connect-btn').addEventListener('click',function(){
+        inviteAdminToken=document.getElementById('invite-api-key').value.trim()||localStorage.getItem('authToken')||'';
+        inviteApi('/api/invites').then(function(){flash('invite-connect-msg','Connected to server.');renderInvites();syncServerUsers();renderSubscriptionRequests();}).catch(function(error){inviteAdminToken='';flash('invite-connect-msg',error.message,true);renderInvites();});
+    });
+
+    document.getElementById('invite-gen-btn').addEventListener('click', function () {
+        var amt = Math.max(1, Math.min(20, parseInt(document.getElementById('invite-gen-amount').value, 10) || 1));
+        if(!inviteAdminToken){flash('invite-msg','Connect to server invite storage first.',true);return;}
+        inviteApi('/api/invites',{method:'POST',body:JSON.stringify({count:amt,role:rolePicker.value||'member',createdBy:sessionName})}).then(function(result){
+            var codes=(result.invites||[]).map(function(v){return v.code;});
+            flash('invite-msg','Generated '+codes.length+' '+(rolePicker.value==='owner'?'Owner':rolePicker.value==='admin'?'Admin':'')+' invite'+(codes.length===1?'':'s')+': '+codes.join(', '));
+            renderInvites();
+        }).catch(function(error){flash('invite-msg',error.message,true);});
+    });
+
+    function renderGrantUsers(){var list=document.getElementById('grant-user-list');list.innerHTML='';F.users().forEach(function(u){var o=document.createElement('option');o.value=u.username;list.appendChild(o);});}
+    function renderSubRemovalUsers(){var select=document.getElementById('remove-sub-user'),users=F.users().filter(function(u){return u.username&&u.plan;}).sort(function(a,b){return String(a.username).localeCompare(String(b.username));}),selected=select.value;select.innerHTML='';if(!users.length){var empty=document.createElement('option');empty.value='';empty.textContent='No subscriptions found';select.appendChild(empty);select.disabled=true;return;}select.disabled=false;users.forEach(function(u){var option=document.createElement('option');option.value=u.username;option.textContent=u.username+' — '+(u.game||'Game')+' — '+u.plan;select.appendChild(option);});if(users.some(function(u){return u.username===selected;}))select.value=selected;}
+    function updateLocalSubscription(username,result){var all=F.users();all.forEach(function(person){if(person.username&&person.username.toLowerCase()===username.toLowerCase()){if(result.subscriptionEnded||result.revoked){person.plan='';person.game='';person.expireTime='';person.expiresAt='';if((person.role||'').toLowerCase()==='premium')person.role='member';}else if(result.expiresAt){person.expireTime=result.expiresAt;person.expiresAt=result.expiresAt;}}});localStorage.setItem('users',JSON.stringify(all));renderSubRemovalUsers();renderGrantUsers();renderUserSearch();renderOverview();}
+    function syncServerUsers(){if(!inviteAdminToken)return;inviteApi('/api/admin/users').then(function(result){var existing=F.users(),remote=Array.isArray(result.users)?result.users:[];remote.forEach(function(serverUser){var idx=existing.findIndex(function(u){return u.username&&u.username.toLowerCase()===serverUser.username.toLowerCase();});if(idx>=0)existing[idx]=Object.assign({},existing[idx],serverUser);else existing.push(serverUser);});localStorage.setItem('users',JSON.stringify(existing));renderGrantUsers();renderSubRemovalUsers();renderUserSearch();renderOverview();}).catch(function(e){flash('grant-sub-msg',e.message,true);});}
+    function renderSubscriptionRequests(){var table=document.getElementById('subscription-requests-table');table.innerHTML='<tr><th>Account</th><th>Game</th><th>Plan</th><th>Requested</th><th>Action</th></tr>';if(!inviteAdminToken){var row=table.insertRow(-1),cell=row.insertCell(0);cell.colSpan=5;cell.textContent='Connect to the server to load requests.';return;}inviteApi('/api/admin/subscription-requests').then(function(result){var requests=Array.isArray(result.requests)?result.requests:[];if(!requests.length){var row=table.insertRow(-1),cell=row.insertCell(0);cell.colSpan=5;cell.textContent='No pending requests.';return;}requests.forEach(function(req){var row=table.insertRow(-1);row.insertCell(0).textContent=req.username;row.insertCell(1).textContent=req.game;row.insertCell(2).textContent=req.plan||req.days+' days';row.insertCell(3).textContent=new Date(req.createdAt).toLocaleString();var button=document.createElement('button');button.type='button';button.className='button';button.textContent='Select for grant';button.onclick=function(){document.getElementById('grant-user').value=req.username;document.getElementById('grant-game').value=req.game;document.getElementById('grant-plan').value=String(req.days);document.getElementById('grant-plan').focus();};row.insertCell(4).appendChild(button);});}).catch(function(e){var row=table.insertRow(-1),cell=row.insertCell(0);cell.colSpan=5;cell.textContent=e.message;});}
+    function renderChangelogAdmin(){var table=document.getElementById('admin-changelog-table');table.innerHTML='<tr><th>Version</th><th>Details</th><th>Added</th><th>Action</th></tr>';inviteApi('/api/changelog').then(function(result){var entries=Array.isArray(result.entries)?result.entries:[];if(!entries.length){var row=table.insertRow(-1),cell=row.insertCell(0);cell.colSpan=4;cell.textContent='No changelog entries yet.';return;}entries.forEach(function(entry){var row=table.insertRow(-1);row.insertCell(0).textContent=entry.version;row.insertCell(1).textContent=entry.notes;row.insertCell(2).textContent=entry.createdAt?new Date(entry.createdAt).toLocaleDateString():'—';var action=row.insertCell(3),button=document.createElement('button');button.type='button';button.className='button';button.textContent='Delete';button.onclick=async function(){if(!inviteAdminToken){flash('changelog-msg','Sign in as an admin or owner first.',true);return;}if(!confirm('Delete changelog entry '+entry.version+'?'))return;try{await inviteApi('/api/admin/changelog/'+encodeURIComponent(entry.id),{method:'DELETE'});flash('changelog-msg','Changelog entry deleted.');renderChangelogAdmin();}catch(error){flash('changelog-msg',error.message,true);}};action.appendChild(button);});}).catch(function(error){var row=table.insertRow(-1),cell=row.insertCell(0);cell.colSpan=4;cell.textContent=error.message;});}
+    document.getElementById('changelog-add-btn').addEventListener('click',async function(){var version=document.getElementById('changelog-version').value.trim(),notes=document.getElementById('changelog-notes').value.trim();if(!inviteAdminToken){flash('changelog-msg','Sign in as an admin or owner first.',true);return;}if(!version||!notes){flash('changelog-msg','Enter a version and a description.',true);return;}try{await inviteApi('/api/admin/changelog',{method:'POST',body:JSON.stringify({version:version,notes:notes})});document.getElementById('changelog-version').value='';document.getElementById('changelog-notes').value='';flash('changelog-msg','Changelog entry added.');renderChangelogAdmin();}catch(error){flash('changelog-msg',error.message,true);}});
+    document.getElementById('refresh-sub-requests').addEventListener('click',renderSubscriptionRequests);
+    document.getElementById('grant-sub-btn').addEventListener('click',async function(){
+        var username=document.getElementById('grant-user').value.trim(),duration=document.getElementById('grant-plan').value,game=document.getElementById('grant-game').value;
+        if(!inviteAdminToken){flash('grant-sub-msg','Connect to the server first.',true);return;}
+        try{var result=await inviteApi('/api/admin/subscriptions',{method:'POST',body:JSON.stringify({username:username,game:game,days:duration==='lifetime'?'lifetime':Number(duration)})});var users=F.users(),account=users.find(function(u){return u.username&&u.username.toLowerCase()===username.toLowerCase();});if(account){account.role=['owner','admin'].includes((account.role||'').toLowerCase())?account.role:'premium';account.plan=result.plan;account.game=result.game;account.expireTime=result.expiresAt;account.subRedirectPending=true;localStorage.setItem('users',JSON.stringify(users));}flash('grant-sub-msg','Granted '+result.plan+' for '+result.game+' to '+result.username+'. Account notified.');renderOverview();renderSubscriptionRequests();if(result.username.toLowerCase()===sessionName.toLowerCase())location.href='download.html';}
+        catch(error){flash('grant-sub-msg',error.message,true);}
+    });
+    document.getElementById('remove-sub-time-btn').addEventListener('click',async function(){var username=document.getElementById('remove-sub-user').value,days=Number(document.getElementById('remove-sub-days').value);if(!inviteAdminToken){flash('remove-sub-msg','Connect to the server first.',true);return;}if(!username){flash('remove-sub-msg','Select a subscribed account.',true);return;}if(!Number.isInteger(days)||days<1||days>365){flash('remove-sub-msg','Enter a whole number from 1 to 365 days.',true);return;}if(!confirm('Remove '+days+' days from '+username+'?'))return;try{var result=await inviteApi('/api/admin/users/'+encodeURIComponent(username)+'/subscription/time',{method:'POST',body:JSON.stringify({days:days})});updateLocalSubscription(username,result);flash('remove-sub-msg',result.subscriptionEnded?'The subscription ended.':'Removed '+result.deductedDays+' days from '+username+'.');}catch(error){flash('remove-sub-msg',error.message,true);}});
+    document.getElementById('revoke-subscription-btn').addEventListener('click',async function(){var username=document.getElementById('remove-sub-user').value;if(!inviteAdminToken){flash('remove-sub-msg','Connect to the server first.',true);return;}if(!username){flash('remove-sub-msg','Select a subscribed account.',true);return;}if(!confirm('Revoke the entire subscription for '+username+'?'))return;try{var result=await inviteApi('/api/admin/users/'+encodeURIComponent(username)+'/subscription',{method:'DELETE'});result.revoked=true;updateLocalSubscription(username,result);flash('remove-sub-msg','Subscription revoked for '+username+'.');}catch(error){flash('remove-sub-msg',error.message,true);}});
+    if(inviteAdminToken){document.getElementById('invite-api-key').value='';inviteApi('/api/invites').then(function(){renderInvites();syncServerUsers();renderSubscriptionRequests();}).catch(function(){});}
+    setInterval(function(){if(inviteAdminToken)renderSubscriptionRequests();},10000);
+
+    // ---- HWID Requests ----
+    function resetUserHwid(uname) {
+        if(inviteAdminToken)inviteApi('/api/admin/users/'+encodeURIComponent(uname)+'/hwid-reset',{method:'POST'}).catch(function(e){flash('invite-connect-msg',e.message,true);});
+        var users = F.users();
+        users.forEach(function (u) { if (u.username && u.username.toLowerCase() === uname.toLowerCase()) u.hwid = ''; });
+        localStorage.setItem('users', JSON.stringify(users));
+        var profiles = {};
+        try { profiles = JSON.parse(localStorage.getItem('profiles') || '{}'); } catch (e) {}
+        Object.keys(profiles).forEach(function (k) { if (k.toLowerCase() === uname.toLowerCase()) delete profiles[k].hwid; });
+        localStorage.setItem('profiles', JSON.stringify(profiles));
+    }
+
+    function renderHwidRequests() {
+        var table = document.getElementById('admin-hwid-table');
+        table.innerHTML = '<tr><th>User</th><th>Current HWID</th><th>Status</th><th>Date</th><th>Actions</th></tr>';
+        var reqs=[];try{reqs=JSON.parse(localStorage.getItem('hwidRequests')||'[]')}catch(e){}
+        if (!reqs.length) {
+            var r = table.insertRow(-1);
+            var td = r.insertCell(0);
+            td.colSpan = 5;
+            td.textContent = 'Hardware ID requests are empty.';
+            renderOverview();
+            return;
+        }
+        reqs.slice().reverse().forEach(function (req) {
+            var row = table.insertRow(-1);
+            row.insertCell(0).textContent=req.user||'';
+            row.insertCell(1).innerHTML='<code>'+esc(req.oldHwid||'—')+'</code>';
+            row.insertCell(2).textContent=req.status||'pending';
+            row.insertCell(3).textContent=req.date?new Date(req.date).toLocaleString():'—';
+            var act = row.insertCell(4);
+            if(req.status==='pending'){
+                var acc=document.createElement('button');acc.type='button';acc.className='button';acc.textContent='Accept';acc.onclick=function(){resetUserHwid(req.user);req.status='accepted';localStorage.setItem('hwidRequests',JSON.stringify(reqs));F.addNotification(req.user,'Your HWID reset request was accepted.','profile.html');renderHwidRequests();renderUserSearch();};
+                var den=document.createElement('button');den.type='button';den.className='button';den.textContent='Deny';den.style.marginLeft='6px';den.onclick=function(){req.status='denied';localStorage.setItem('hwidRequests',JSON.stringify(reqs));F.addNotification(req.user,'Your HWID reset request was denied.','profile.html');renderHwidRequests();};act.appendChild(acc);act.appendChild(den);
+            }else act.textContent='—';
+        });
+        renderOverview();
+    }
+
+    // ---- User Search & IP Search ----
+    function postStatsFor(uname) {
+        var count = 0;
+        var lastPost = 0;
+        F.all().forEach(function (t) {
+            t.posts.forEach(function (p) {
+                if (p.author && p.author.toLowerCase() === uname.toLowerCase()) {
+                    count++;
+                    var ts = new Date(p.date).getTime();
+                    if (!isNaN(ts) && ts > lastPost) lastPost = ts;
+                }
+            });
+        });
+        return { count: count, lastPost: lastPost };
+    }
+
+    function renderUserSearch() {
+        var uQuery = document.getElementById('search-username').value.trim();
+        var eQuery = document.getElementById('search-email').value.trim();
+        var tQuery = document.getElementById('search-title').value.trim();
+        var rnQuery = document.getElementById('search-realname').value.trim();
+        var webQuery = document.getElementById('search-website').value.trim();
+        var locQuery = document.getElementById('search-location').value.trim();
+        var sigQuery = document.getElementById('search-signature').value.trim();
+        var noteQuery = document.getElementById('search-adminnote').value.trim();
+        var gtVal = document.getElementById('search-posts-gt').value;
+        var ltVal = document.getElementById('search-posts-lt').value;
+        var lastPostAfter = document.getElementById('search-lastpost-after').value;
+        var lastVisitBefore = document.getElementById('search-lastvisit-before').value;
+        var regAfter = document.getElementById('search-registered-after').value;
+        var orderBy = document.getElementById('search-order').value;
+        var groupFilter = document.getElementById('user-group-select').value.toLowerCase();
+
+        var users = F.users();
+        var enriched = users.map(function (u) {
+            var prof = F.profileOf(u.username);
+            var st = postStatsFor(u.username || '');
+            var seen = parseInt(localStorage.getItem('seen_' + u.username) || '0', 10) || 0;
+            return { user: u, prof: prof, posts: st.count, lastPost: st.lastPost, seen: seen };
+        });
+
+        var filtered = enriched.filter(function (item) {
+            var u = item.user;
+            var p = item.prof;
+            if (!u.username) return false;
+            if (!matchWildcard(u.username, uQuery)) return false;
+            if (eQuery && !matchWildcard(u.email, eQuery)) return false;
+            if (tQuery && !matchWildcard(p.title, tQuery)) return false;
+            if (rnQuery && !matchWildcard(p.realName, rnQuery)) return false;
+            if (webQuery && !matchWildcard(p.website, webQuery)) return false;
+            if (locQuery && !matchWildcard(p.location, locQuery)) return false;
+            if (sigQuery && !matchWildcard(p.signature, sigQuery)) return false;
+            if (noteQuery && !matchWildcard(u.adminNote, noteQuery)) return false;
+            if (gtVal !== '' && item.posts <= parseInt(gtVal, 10)) return false;
+            if (ltVal !== '' && item.posts >= parseInt(ltVal, 10)) return false;
+            if (lastPostAfter && (!item.lastPost || item.lastPost <= new Date(lastPostAfter).getTime())) return false;
+            if (lastVisitBefore && (!item.seen || item.seen >= new Date(lastVisitBefore).getTime())) return false;
+            if (regAfter && (!(u.createdAt||u.created_at) || new Date(u.createdAt||u.created_at).getTime() <= new Date(regAfter).getTime())) return false;
+
+            if (groupFilter) {
+                var r = (u.role || 'member').toLowerCase();
+                var map = { owner: 'owner', administrators: 'admin', moderators: 'moderator', members: 'member', premium: 'premium' };
+                var expected = map[groupFilter] || groupFilter;
+                if (expected === 'premium') {
+                    if (!u.plan) return false;
+                } else if (r !== expected) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        filtered.sort(function (a, b) {
+            if (orderBy === 'posts') return b.posts - a.posts;
+            if (orderBy === 'registered') {
+                return new Date(b.user.createdAt || b.user.created_at || 0).getTime() - new Date(a.user.createdAt || a.user.created_at || 0).getTime();
+            }
+            return String(a.user.username).localeCompare(String(b.user.username));
+        });
+
+        var box = document.getElementById('admin-user-results');
+        if (!filtered.length) { box.innerHTML = '<p>No matching users.</p>'; return; }
+
+        var tbl = document.createElement('table');
+        tbl.className = 'admin-table';
+        tbl.innerHTML = '<tr><th>Username</th><th>Email</th><th>Role</th><th>Posts</th><th>UID</th><th>HWID</th><th>Actions</th></tr>';
+
+        filtered.forEach(function (item) {
+            var u = item.user;
+            var row = tbl.insertRow(-1);
+            row.insertCell(0).innerHTML = '<a href="profile.html?user=' + encodeURIComponent(u.username) + '&manage=1#administration">' + esc(u.username) + '</a>';
+            row.insertCell(1).textContent = u.email || '—';
+
+            var roleCell = row.insertCell(2);
+            var roleSel = document.createElement('select');
+            var opts = F.roleOptions();
+            var currentRoleVal = (u.role || 'member').trim();
+            if (!opts.some(function (r) { return r.toLowerCase() === currentRoleVal.toLowerCase(); })) {
+                opts.push(currentRoleVal);
+            }
+            opts.forEach(function (r) {
+                var o = document.createElement('option');
+                o.value = r;
+                o.textContent = r;
+                if (currentRoleVal.toLowerCase() === r.toLowerCase()) o.selected = true;
+                roleSel.appendChild(o);
+            });
+            var customOpt = document.createElement('option');
+            customOpt.value = '__custom__';
+            customOpt.textContent = 'Custom role...';
+            roleSel.appendChild(customOpt);
+
+            roleSel.onchange = async function () {
+                var nextRole = roleSel.value;
+                if (nextRole === '__custom__') {
+                    var typed = prompt('Enter any role name for ' + u.username + ':', currentRoleVal);
+                    if (!typed || !typed.trim()) {
+                        renderUserSearch();
+                        return;
+                    }
+                    nextRole = typed.trim();
+                }
+                if(!inviteAdminToken){alert('Connect to the server first.');renderUserSearch();return;}
+                try{await inviteApi('/api/admin/users/'+encodeURIComponent(u.username)+'/role',{method:'POST',body:JSON.stringify({role:nextRole})});F.setUserRole(u.username,nextRole);renderUserSearch();syncServerUsers();}
+                catch(error){alert(error.message);renderUserSearch();}
+            };
+            roleCell.appendChild(roleSel);
+
+            row.insertCell(3).textContent = String(item.posts);
+            row.insertCell(4).innerHTML = '<code>' + esc(u.uid || '—') + '</code>';
+            row.insertCell(5).innerHTML = '<code>' + esc(u.hwid || 'Unbound') + '</code>';
+
+            var act = row.insertCell(6);
+            var rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'button';
+            rBtn.textContent = 'Reset HWID';
+            rBtn.style.marginRight = '6px';
+            rBtn.onclick = function () { resetUserHwid(u.username);renderUserSearch(); };
+            act.appendChild(rBtn);
+
+            var revokeSubBtn = document.createElement('button');
+            revokeSubBtn.type = 'button';
+            revokeSubBtn.className = 'button';
+            revokeSubBtn.textContent = 'Revoke sub';
+            revokeSubBtn.style.marginRight = '6px';
+            revokeSubBtn.disabled = !u.plan;
+            revokeSubBtn.title = u.plan ? 'Remove this account subscription' : 'This account has no subscription';
+            revokeSubBtn.onclick = async function () {
+                if (!inviteAdminToken) { alert('Connect to the server first.'); return; }
+                if (!confirm('Remove the subscription for ' + u.username + '?')) return;
+                revokeSubBtn.disabled = true;
+                try {
+                    await inviteApi('/api/admin/users/' + encodeURIComponent(u.username) + '/subscription', { method: 'DELETE' });
+                    var allUsers = F.users();
+                    allUsers.forEach(function (person) {
+                        if (person.username && person.username.toLowerCase() === u.username.toLowerCase()) {
+                            person.plan = '';
+                            person.game = '';
+                            person.expireTime = '';
+                            person.expiresAt = '';
+                            if ((person.role || '').toLowerCase() === 'premium') person.role = 'member';
+                        }
+                    });
+                    localStorage.setItem('users', JSON.stringify(allUsers));
+                    flash('grant-sub-msg', 'Removed the subscription for ' + u.username + '.');
+                    renderUserSearch();
+                    renderOverview();
+                } catch (error) {
+                    alert(error.message);
+                    revokeSubBtn.disabled = false;
+                }
+            };
+            act.appendChild(revokeSubBtn);
+
+            var banBtn = document.createElement('button');
+            banBtn.type = 'button';
+            banBtn.className = 'button';
+            banBtn.textContent = 'Ban';
+            banBtn.style.marginRight = '6px';
+            banBtn.onclick = function () {
+                var bans = F.getBans();
+                bans.push({
+                    id: Date.now(),
+                    username: u.username,
+                    ip: u.ip || '',
+                    email: u.email || '',
+                    reason: 'Banned by administrator',
+                    expires: '',
+                    createdAt: new Date().toISOString()
+                });
+                F.saveBans(bans);
+                renderBans();
+                flash('ban-msg', 'Banned ' + u.username);
+            };
+            act.appendChild(banBtn);
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'button';
+            delBtn.textContent = 'Delete';
+            if ((u.role || '').toLowerCase() === 'owner') { delBtn.disabled = true; delBtn.title = 'The owner account is protected.'; }
+            delBtn.onclick = function () {
+                var next=F.users().filter(function(usr){return !usr.username||usr.username.toLowerCase()!==u.username.toLowerCase();});localStorage.setItem('users',JSON.stringify(next));renderUserSearch();renderOverview();
+            };
+            act.appendChild(delBtn);
+        });
+        box.innerHTML = '';
+        box.appendChild(tbl);
+    }
+
+    document.getElementById('admin-user-search-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        renderUserSearch();
+    });
+    document.getElementById('admin-user-reset-btn').addEventListener('click', function () {
+        document.getElementById('admin-user-search-form').reset();
+        renderUserSearch();
+    });
+
+    document.getElementById('admin-ip-search-btn').addEventListener('click', function () {
+        var q = document.getElementById('search-ip').value.trim();
+        var box = document.getElementById('admin-ip-results');
+        if (!q) { box.innerHTML = '<p>Enter an IP address or HWID pattern to search.</p>'; return; }
+        var matches = [];
+        F.users().forEach(function (u) {
+            if (matchWildcard(u.ip, q) || matchWildcard(u.hwid, q)) {
+                matches.push({ source: 'User', name: u.username, value: u.hwid || u.ip || '—' });
+            }
+        });
+        F.getBans().forEach(function (b) {
+            if (matchWildcard(b.ip, q)) {
+                matches.push({ source: 'Ban', name: b.username || b.email || 'IP Ban', value: b.ip });
+            }
+        });
+        if (!matches.length) { box.innerHTML = '<p>No matching IP or HWID records found.</p>'; return; }
+        var html = '<table class="admin-table"><tr><th>Source</th><th>Account</th><th>IP / HWID</th></tr>';
+        matches.forEach(function (m) {
+            html += '<tr><td>' + esc(m.source) + '</td><td>' + esc(m.name) + '</td><td><code>' + esc(m.value) + '</code></td></tr>';
+        });
+        html += '</table>';
+        box.innerHTML = html;
+    });
+
+    // ---- Bans ----
+    function renderBans(filter) {
+        var bans = F.getBans();
+        if (filter) {
+            bans = bans.filter(function (b) {
+                return (!filter.username || matchWildcard(b.username, filter.username)) &&
+                    (!filter.ip || matchWildcard(b.ip, filter.ip)) &&
+                    (!filter.email || matchWildcard(b.email, filter.email)) &&
+                    (!filter.reason || matchWildcard(b.reason, filter.reason));
+            });
+        }
+        var table = document.getElementById('admin-bans-table');
+        table.innerHTML = '<tr><th>Username</th><th>IP</th><th>Email</th><th>Reason</th><th>Expires</th><th>Action</th></tr>';
+        if (!bans.length) {
+            var r = table.insertRow(-1);
+            var td = r.insertCell(0);
+            td.colSpan = 6;
+            td.textContent = 'No active bans.';
+            renderOverview();
+            return;
+        }
+        bans.forEach(function (b) {
+            var row = table.insertRow(-1);
+            row.insertCell(0).textContent = b.username || '—';
+            row.insertCell(1).textContent = b.ip || '—';
+            row.insertCell(2).textContent = b.email || '—';
+            row.insertCell(3).textContent = b.reason || '—';
+            row.insertCell(4).textContent = b.expires || 'Never';
+            var act = row.insertCell(5);
+            var unban = document.createElement('button');
+            unban.type = 'button';
+            unban.className = 'button';
+            unban.textContent = 'Unban';
+            unban.onclick = function () {
+                F.saveBans(F.getBans().filter(function (x) { return x.id !== b.id; }));
+                renderBans(filter);
+            };
+            act.appendChild(unban);
+        });
+        renderOverview();
+    }
+
+    document.getElementById('ban-add-btn').addEventListener('click', function () {
+        var uname = document.getElementById('ban-username').value.trim();
+        var ip = document.getElementById('ban-ip').value.trim();
+        var email = document.getElementById('ban-email').value.trim();
+        var reason = document.getElementById('ban-reason').value.trim();
+        var expires = document.getElementById('ban-expires').value;
+        if (!uname && !ip && !email) {
+            flash('ban-msg', 'Provide at least a username, IP, or email.', true);
+            return;
+        }
+        var bans = F.getBans();
+        bans.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            username: uname,
+            ip: ip,
+            email: email,
+            reason: reason || 'Banned by administrator',
+            expires: expires,
+            createdAt: new Date().toISOString()
+        });
+        F.saveBans(bans);
+        ['ban-username', 'ban-ip', 'ban-email', 'ban-reason', 'ban-expires'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        flash('ban-msg', 'Ban added.');
+        renderBans();
+    });
+
+    document.getElementById('ban-search-btn').addEventListener('click', function () {
+        renderBans({
+            username: document.getElementById('ban-search-username').value.trim(),
+            ip: document.getElementById('ban-search-ip').value.trim(),
+            email: document.getElementById('ban-search-email').value.trim(),
+            reason: document.getElementById('ban-search-message').value.trim()
+        });
+    });
+    document.getElementById('ban-clear-btn').addEventListener('click', function () {
+        ['ban-search-username', 'ban-search-ip', 'ban-search-email', 'ban-search-message'].forEach(function (id) {
+            document.getElementById(id).value = '';
+        });
+        renderBans();
+    });
+
+    // ---- Reports ----
+    function renderReports() {
+        var newBox=document.getElementById('admin-new-reports'),readBox=document.getElementById('admin-read-reports');
+        newBox.innerHTML='Loading server reports…';readBox.innerHTML='<p>Reports are stored centrally on the server.</p>';
+        inviteApi('/api/admin/reports').then(function(result){
+            var reports=result.reports||[];newBox.innerHTML='';
+            if(!reports.length){newBox.innerHTML='<p>There are no open reports.</p>';return;}
+            var tbl=document.createElement('table');tbl.className='admin-table';tbl.innerHTML='<tr><th>Topic</th><th>Post Author</th><th>Reporter</th><th>Reason</th><th>Date</th><th>Actions</th></tr>';
+            reports.forEach(function(rep){var row=tbl.insertRow(-1);
+                row.insertCell(0).innerHTML='<a href="viewtopic.html?tid='+encodeURIComponent(rep.topicId)+'">'+esc(rep.title||('Topic #'+rep.topicId))+'</a>';
+                row.insertCell(1).textContent=rep.author||'—';row.insertCell(2).textContent=rep.reporter||'—';row.insertCell(3).textContent=rep.reason||'—';row.insertCell(4).textContent=new Date(rep.createdAt).toLocaleString();
+                var actions=row.insertCell(5),edit=document.createElement('button'),del=document.createElement('button'),dismiss=document.createElement('button');
+                edit.type=del.type=dismiss.type='button';edit.className=del.className=dismiss.className='button';edit.textContent='Edit post';del.textContent='Delete post';dismiss.textContent='Dismiss';
+                edit.onclick=function(){var text=prompt('Edit reported post:',rep.body);if(text!==null)inviteApi('/api/community/posts/'+rep.postId,{method:'PATCH',body:JSON.stringify({body:text})}).then(function(){flash('invite-connect-msg','Post updated.');}).catch(function(e){alert(e.message);});};
+                del.onclick=function(){if(confirm('Delete this reported post?'))inviteApi('/api/community/posts/'+rep.postId,{method:'DELETE'}).then(function(){return inviteApi('/api/admin/reports/'+rep.id,{method:'DELETE'});}).then(renderReports).catch(function(e){alert(e.message);});};
+                dismiss.onclick=function(){inviteApi('/api/admin/reports/'+rep.id,{method:'DELETE'}).then(renderReports).catch(function(e){alert(e.message);});};
+                actions.appendChild(edit);actions.appendChild(del);actions.appendChild(dismiss);
+            });newBox.appendChild(tbl);
+        }).catch(function(err){newBox.textContent=err.message;});
+        renderOverview();
+    }
+
+    // ---- Options ----
+    function loadOptions() {
+        var opts = F.getOptions();
+        document.getElementById('opt-title').value = opts.boardTitle;
+        document.getElementById('opt-desc').value = opts.boardDescription;
+        document.getElementById('opt-baseurl').value = opts.baseUrl;
+        document.getElementById('opt-tz').value = opts.timezone;
+        document.getElementById('opt-style').value = opts.defaultStyle;
+        document.getElementById('opt-reg').value = opts.allowRegistrations;
+        document.getElementById('opt-ann-show').value = opts.displayAnnouncement;
+        document.getElementById('opt-ann-msg').value = opts.announcementMessage;
+        document.getElementById('opt-maint').value = opts.maintenanceMode;
+    }
+
+    document.getElementById('opt-save-btn').addEventListener('click', function () {
+        F.saveOptions({
+            boardTitle: document.getElementById('opt-title').value.trim() || 'NightSwift.XYZ',
+            boardDescription: document.getElementById('opt-desc').value.trim(),
+            baseUrl: document.getElementById('opt-baseurl').value.trim(),
+            timezone: document.getElementById('opt-tz').value,
+            defaultStyle: document.getElementById('opt-style').value,
+            allowRegistrations: document.getElementById('opt-reg').value,
+            displayAnnouncement: document.getElementById('opt-ann-show').value,
+            announcementMessage: document.getElementById('opt-ann-msg').value.trim(),
+            maintenanceMode: document.getElementById('opt-maint').value
+        });
+        flash('opt-msg', 'Options saved.');
+    });
+
+    // ---- Permissions ----
+    function loadPermissions() {
+        var perms = F.getPermissions();
+        document.querySelector('input[name="bb"][value="' + (perms.bbcode ? 'yes' : 'no') + '"]').checked = true;
+        document.querySelector('input[name="img"][value="' + (perms.imgTag ? 'yes' : 'no') + '"]').checked = true;
+        document.querySelector('input[name="email"][value="' + (perms.requireGuestEmail ? 'yes' : 'no') + '"]').checked = true;
+    }
+
+    document.getElementById('perm-save-btn').addEventListener('click', function () {
+        F.savePermissions({
+            bbcode: document.querySelector('input[name="bb"]:checked').value === 'yes',
+            imgTag: document.querySelector('input[name="img"]:checked').value === 'yes',
+            requireGuestEmail: document.querySelector('input[name="email"]:checked').value === 'yes'
+        });
+        flash('perm-msg', 'Permissions saved.');
+    });
+
+    // ---- Censoring ----
+    function renderCensoring() {
+        var list = F.getCensoredWords();
+        var wrap = document.getElementById('censor-list-wrap');
+        if (!list.length) {
+            wrap.innerHTML = '<p>No censor words in list.</p>';
+            return;
+        }
+        var tbl = document.createElement('table');
+        tbl.className = 'admin-table';
+        tbl.innerHTML = '<tr><th>Word</th><th>Replacement</th><th>Action</th></tr>';
+        list.forEach(function (item, idx) {
+            var row = tbl.insertRow(-1);
+            row.insertCell(0).textContent = item.word;
+            row.insertCell(1).textContent = item.replacement;
+            var act = row.insertCell(2);
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'button';
+            del.textContent = 'Remove';
+            del.onclick = function () {
+                var next = F.getCensoredWords();
+                next.splice(idx, 1);
+                F.saveCensoredWords(next);
+                renderCensoring();
+            };
+            act.appendChild(del);
+        });
+        wrap.innerHTML = '';
+        wrap.appendChild(tbl);
+    }
+
+    document.getElementById('censor-add-btn').addEventListener('click', function () {
+        var w = document.getElementById('censor-word').value.trim();
+        var rep = document.getElementById('censor-replacement').value.trim() || '***';
+        if (!w) return;
+        var list = F.getCensoredWords();
+        list.push({ word: w, replacement: rep });
+        F.saveCensoredWords(list);
+        document.getElementById('censor-word').value = '';
+        document.getElementById('censor-replacement').value = '';
+        renderCensoring();
+    });
+
+    // ---- Maintenance ----
+    document.getElementById('maint-rebuild-btn').addEventListener('click', function () {
+        var threads = F.all();
+        F.save(threads);
+        var posts = threads.reduce(function (n, t) { return n + t.posts.length; }, 0);
+        flash('maint-rebuild-msg', 'Rebuilt index for ' + threads.length + ' topics and ' + posts + ' posts.');
+    });
+
+    document.getElementById('maint-prune-btn').addEventListener('click', function () {
+        var days = parseInt(document.getElementById('maint-prune-days').value, 10);
+        if (isNaN(days) || days < 0) {
+            flash('maint-prune-msg', 'Enter a valid number of days.', true);
+            return;
+        }
+        var cutoff = Date.now() - (days * 86400000);
+        var threads = F.all();
+        var kept = threads.filter(function (t) {
+            var last = t.posts[t.posts.length - 1];
+            var ts = last ? new Date(last.date).getTime() : new Date(t.date).getTime();
+            return ts >= cutoff;
+        });
+        var removed = threads.length - kept.length;
+        F.save(kept);
+        flash('maint-prune-msg', 'Pruned ' + removed + ' topic' + (removed === 1 ? '' : 's') + '.');
+        renderOverview();
+    });
+
+    // ---- Plugins ----
+    function loadPlugins() {
+        var p = F.getPlugins();
+        document.getElementById('plug-pms').checked = p.pmsEnabled !== false;
+        document.getElementById('plug-recaptcha').checked = !!p.recaptchaEnabled;
+        document.getElementById('plug-inactive-days').value = p.minDaysInactive || 28;
+    }
+
+    document.getElementById('plug-save-btn').addEventListener('click', function () {
+        F.savePlugins({
+            pmsEnabled: document.getElementById('plug-pms').checked,
+            recaptchaEnabled: document.getElementById('plug-recaptcha').checked,
+            minDaysInactive: parseInt(document.getElementById('plug-inactive-days').value, 10) || 28
+        });
+        flash('plug-msg', 'Plugin settings saved.');
+    });
+
+    function loadAccessList(){
+        var box=document.getElementById('access-list-table');box.textContent='Loading…';
+        inviteApi('/api/admin/access-list').then(function(data){
+            document.getElementById('whitelist-enabled').checked=!!data.whitelistEnabled;
+            var entries=data.entries||[];if(!entries.length){box.innerHTML='<p>No blacklist or whitelist entries.</p>';return;}
+            var table=document.createElement('table');table.className='admin-table';table.innerHTML='<tr><th>Username</th><th>Mode</th><th>Reason</th><th>UID</th><th>HWID</th><th>Action</th></tr>';
+            entries.forEach(function(item){var row=table.insertRow(-1);row.insertCell(0).textContent=item.username;row.insertCell(1).textContent=item.mode==='ban'?'Blacklisted':'Whitelisted';row.insertCell(2).textContent=item.reason||'—';row.insertCell(3).innerHTML='<code>'+esc(item.uid||'—')+'</code>';row.insertCell(4).innerHTML='<code>'+esc(item.hwid||'—')+'</code>';var btn=document.createElement('button');btn.type='button';btn.className='button';btn.textContent='Remove';btn.onclick=function(){inviteApi('/api/admin/access-list/'+encodeURIComponent(item.username),{method:'DELETE'}).then(loadAccessList).catch(function(e){flash('access-list-msg',e.message,true);});};row.insertCell(5).appendChild(btn);});box.innerHTML='';box.appendChild(table);
+        }).catch(function(e){box.textContent=e.message;});
+    }
+    document.getElementById('refresh-access-list').onclick=loadAccessList;
+    document.getElementById('save-whitelist').onclick=function(){inviteApi('/api/admin/access-list/settings',{method:'PUT',body:JSON.stringify({whitelistEnabled:document.getElementById('whitelist-enabled').checked})}).then(function(){flash('access-list-msg','Whitelist setting saved.');loadAccessList();}).catch(function(e){flash('access-list-msg',e.message,true);});};
+    document.getElementById('save-access-entry').onclick=function(){var username=document.getElementById('access-username').value.trim(),mode=document.getElementById('access-mode').value,reason=document.getElementById('access-reason').value.trim();inviteApi('/api/admin/access-list',{method:'POST',body:JSON.stringify({username:username,mode:mode,reason:reason})}).then(function(){document.getElementById('access-username').value='';document.getElementById('access-reason').value='';flash('access-list-msg','Access rule saved.');loadAccessList();}).catch(function(e){flash('access-list-msg',e.message,true);});};
+
+    function loadCommunityQueue(){
+        var box=document.getElementById('community-approval-queue');box.textContent='Loading pending community posts…';
+        inviteApi('/api/admin/community/pending').then(function(data){
+            var items=data.items||[];if(!items.length){box.innerHTML='<p>No posts need approval.</p>';return;}
+            var table=document.createElement('table');table.className='admin-table';table.innerHTML='<tr><th>Type</th><th>Forum</th><th>Topic</th><th>Author</th><th>Content</th><th>Submitted</th><th>Actions</th></tr>';
+            items.forEach(function(item){var row=table.insertRow(-1);row.insertCell(0).textContent=item.kind==='topic'?'New topic':'Comment/edit';row.insertCell(1).textContent=item.forum;row.insertCell(2).textContent=item.title;row.insertCell(3).textContent=item.author;row.insertCell(4).textContent=item.body;row.insertCell(5).textContent=new Date(item.createdAt).toLocaleString();
+                var actions=row.insertCell(6);['approve','reject'].forEach(function(decision){var btn=document.createElement('button');btn.type='button';btn.className='button';btn.textContent=decision==='approve'?'Approve':'Reject';btn.style.marginRight='5px';btn.onclick=function(){inviteApi('/api/admin/community/moderation/'+item.kind+'/'+item.itemId,{method:'POST',body:JSON.stringify({decision:decision})}).then(loadCommunityQueue).catch(function(e){alert(e.message);});};actions.appendChild(btn);});
+            });box.innerHTML='';box.appendChild(table);
+        }).catch(function(e){box.textContent=e.message;});
+    }
+    document.getElementById('refresh-community-queue').onclick=loadCommunityQueue;
+    function loadInviteRequests(){var box=document.getElementById('admin-invite-requests');box.textContent='Loading invite requests…';inviteApi('/api/admin/invite-requests').then(function(data){var items=data.requests||[];if(!items.length){box.textContent='No invite requests yet.';return;}var table=document.createElement('table');table.className='admin-table';table.innerHTML='<tr><th>Username</th><th>Email</th><th>Message</th><th>Status</th><th>Invite code</th><th>Actions</th></tr>';items.forEach(function(item){var row=table.insertRow(-1);row.insertCell(0).textContent=item.username;row.insertCell(1).textContent=item.email;row.insertCell(2).textContent=item.message||'—';row.insertCell(3).textContent=item.status;row.insertCell(4).textContent=item.inviteCode||'—';var actions=row.insertCell(5);if(item.status==='pending'){['approve','reject'].forEach(function(decision){var button=document.createElement('button');button.type='button';button.className='button';button.textContent=decision==='approve'?'Approve + create code':'Reject';button.style.marginRight='5px';button.onclick=function(){inviteApi('/api/admin/invite-requests/'+encodeURIComponent(item.id),{method:'POST',body:JSON.stringify({decision:decision})}).then(function(result){if(result.inviteCode)document.getElementById('invite-request-msg').textContent='Invite code for '+result.username+': '+result.inviteCode+' (copy it and send it to them).';loadInviteRequests();}).catch(function(err){document.getElementById('invite-request-msg').textContent=err.message;});};actions.appendChild(button);});}});box.innerHTML='';box.appendChild(table);}).catch(function(err){box.textContent=err.message;});}
+    document.getElementById('refresh-invite-requests').onclick=loadInviteRequests;
+
+    // Initial render
+    renderGroups();
+    renderCategoriesAndForums();
+    renderInvites();
+    renderChangelogAdmin();
+    renderHwidRequests();
+    renderUserSearch();
+    renderSubRemovalUsers();
+    renderBans();
+    renderReports();
+    loadCommunityQueue();
+    loadInviteRequests();
+    loadAccessList();
+    loadOptions();
+    loadPermissions();
+    renderCensoring();
+    loadPlugins();
+    renderOverview();
+})();
+</script>
+</body>
+</html>
